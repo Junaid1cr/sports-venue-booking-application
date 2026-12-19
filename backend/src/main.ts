@@ -23,8 +23,10 @@ async function bootstrap() {
     }),
   );
 
-  const port = Number(config.get<string>('API_PORT') ?? 4000);
-  await app.listen(port);
+  const port = Number(
+    config.get<string>('PORT') ?? config.get<string>('API_PORT') ?? 4000,
+  );
+  await app.listen(port, '0.0.0.0');
   // eslint-disable-next-line no-console
   console.log(`API listening on http://localhost:${port}/api`);
 }

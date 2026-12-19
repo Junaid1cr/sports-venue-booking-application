@@ -82,22 +82,33 @@ function dateOnly(d: Date): Date {
 async function main() {
   console.log('Seeding database…');
 
-  // Clean slate (safe for a dev seed).
+  // Reset venue content, but keep registered users (upsert the demo accounts).
   await prisma.booking.deleteMany();
   await prisma.slot.deleteMany();
   await prisma.venue.deleteMany();
-  await prisma.user.deleteMany();
 
-  const admin = await prisma.user.create({
-    data: {
+  const admin = await prisma.user.upsert({
+    where: { email: ADMIN.email },
+    update: {
+      name: ADMIN.name,
+      passwordHash: await bcrypt.hash(ADMIN.password, SALT_ROUNDS),
+      role: Role.ADMIN,
+    },
+    create: {
       name: ADMIN.name,
       email: ADMIN.email,
       passwordHash: await bcrypt.hash(ADMIN.password, SALT_ROUNDS),
       role: Role.ADMIN,
     },
   });
-  const demoUser = await prisma.user.create({
-    data: {
+  const demoUser = await prisma.user.upsert({
+    where: { email: DEMO_USER.email },
+    update: {
+      name: DEMO_USER.name,
+      passwordHash: await bcrypt.hash(DEMO_USER.password, SALT_ROUNDS),
+      role: Role.USER,
+    },
+    create: {
       name: DEMO_USER.name,
       email: DEMO_USER.email,
       passwordHash: await bcrypt.hash(DEMO_USER.password, SALT_ROUNDS),
