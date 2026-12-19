@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Pagination } from '@/components/ui/pagination';
 import { adminApi, bookingsApi, type AdminBooking } from '@/lib/api';
 import { formatDateLabel, slotStartDate } from '@/lib/format';
@@ -18,7 +19,7 @@ function isUpcoming(b: AdminBooking): boolean {
 export default function AdminBookingsPage() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<AdminBooking | null>(null);
 
   const bookings = useQuery({
     queryKey: ['admin-bookings', page],
@@ -28,7 +29,7 @@ export default function AdminBookingsPage() {
   const cancel = useMutation({
     mutationFn: (id: string) => bookingsApi.cancel(id),
     onSuccess: () => {
-      setConfirmId(null);
+      setCancelTarget(null);
       queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
     },
   });
@@ -83,35 +84,15 @@ export default function AdminBookingsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        {isUpcoming(b) &&
-                          (confirmId === b.id ? (
-                            <>
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                disabled={cancel.isPending}
-                                onClick={() => cancel.mutate(b.id)}
-                              >
-                                {cancel.isPending ? 'Cancelling…' : 'Confirm'}
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                disabled={cancel.isPending}
-                                onClick={() => setConfirmId(null)}
-                              >
-                                Keep
-                              </Button>
-                            </>
-                          ) : (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setConfirmId(b.id)}
-                            >
-                              Cancel
-                            </Button>
-                          ))}
+                        {isUpcoming(b) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCancelTarget(b)}
+                          >
+                            Cancel
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -131,6 +112,22 @@ export default function AdminBookingsPage() {
       <div className="mt-4">
         <Pagination page={page} totalPages={totalPages} onPage={setPage} />
       </div>
+
+      <ConfirmDialog
+        open={!!cancelTarget}
+        onOpenChange={(o) => !o && setCancelTarget(null)}
+        title="Cancel this booking?"
+        description={
+          cancelTarget?.slot
+            ? `${cancelTarget.user?.name ?? 'User'} · ${cancelTarget.slot.venue?.name ?? ''} · ${formatDateLabel(cancelTarget.slot.date)} ${cancelTarget.slot.startTime}. The slot will be freed.`
+            : 'The slot will be freed.'
+        }
+        confirmLabel="Cancel booking"
+        loadingLabel="Cancelling…"
+        destructive
+        loading={cancel.isPending}
+        onConfirm={() => cancelTarget && cancel.mutate(cancelTarget.id)}
+      />
     </div>
   );
 }

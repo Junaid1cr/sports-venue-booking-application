@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { bookingsApi } from '@/lib/api';
 import { formatDateLabel, slotStartDate } from '@/lib/format';
 import type { Booking } from '@/lib/types';
@@ -70,36 +71,27 @@ function BookingRow({ booking }: { booking: Booking }) {
           {cancel.isError && (
             <span className="text-sm text-destructive">Failed — retry</span>
           )}
-          {confirming ? (
-            <>
-              <Button
-                variant="destructive"
-                size="sm"
-                disabled={cancel.isPending}
-                onClick={() => cancel.mutate()}
-              >
-                {cancel.isPending ? 'Cancelling…' : 'Confirm cancel'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={cancel.isPending}
-                onClick={() => setConfirming(false)}
-              >
-                Keep
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setConfirming(true)}
-            >
-              Cancel
-            </Button>
-          )}
+          <Button variant="outline" size="sm" onClick={() => setConfirming(true)}>
+            Cancel
+          </Button>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title="Cancel this booking?"
+        description={
+          slot
+            ? `${venue?.name ?? 'Venue'} · ${formatDateLabel(slot.date)} ${slot.startTime}–${slot.endTime}. This frees the slot for others.`
+            : 'This frees the slot for others.'
+        }
+        confirmLabel="Cancel booking"
+        loadingLabel="Cancelling…"
+        destructive
+        loading={cancel.isPending}
+        onConfirm={() => cancel.mutate()}
+      />
     </Card>
   );
 }

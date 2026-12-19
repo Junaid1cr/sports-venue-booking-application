@@ -5,6 +5,7 @@ import { SlotManagerDialog } from '@/components/admin/SlotManagerDialog';
 import { VenueFormDialog } from '@/components/admin/VenueFormDialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Pagination } from '@/components/ui/pagination';
 import { adminApi, venuesApi } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
@@ -15,7 +16,7 @@ export default function AdminVenuesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Venue | null>(null);
   const [slotVenue, setSlotVenue] = useState<Venue | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Venue | null>(null);
   const [page, setPage] = useState(1);
 
   const venues = useQuery({
@@ -27,7 +28,7 @@ export default function AdminVenuesPage() {
   const del = useMutation({
     mutationFn: (id: string) => adminApi.deleteVenue(id),
     onSuccess: () => {
-      setConfirmId(null);
+      setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ['admin-venues'] });
       queryClient.invalidateQueries({ queryKey: ['venues'] });
     },
@@ -84,32 +85,11 @@ export default function AdminVenuesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
-                        {confirmId === v.id ? (
-                          <>
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              disabled={del.isPending}
-                              onClick={() => del.mutate(v.id)}
-                            >
-                              {del.isPending ? 'Deleting…' : 'Confirm'}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={del.isPending}
-                              onClick={() => setConfirmId(null)}
-                            >
-                              Keep
-                            </Button>
-                          </>
-                        ) : (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSlotVenue(v)}
-                            >
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setSlotVenue(v)}
+                        >
                               <CalendarCog className="h-4 w-4" />
                               Slots
                             </Button>
@@ -127,15 +107,13 @@ export default function AdminVenuesPage() {
                               size="icon"
                               title="Delete"
                               aria-label={`Delete ${v.name}`}
-                              onClick={() => setConfirmId(v.id)}
+                              onClick={() => setDeleteTarget(v)}
                             >
                               <Trash2
                                 className="h-4 w-4 text-destructive"
                                 aria-hidden="true"
                               />
                             </Button>
-                          </>
-                        )}
                       </div>
                     </td>
                   </tr>
@@ -165,6 +143,17 @@ export default function AdminVenuesPage() {
         open={!!slotVenue}
         onOpenChange={(o) => !o && setSlotVenue(null)}
         venue={slotVenue}
+      />
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(o) => !o && setDeleteTarget(null)}
+        title={`Delete ${deleteTarget?.name ?? 'venue'}?`}
+        description="This permanently removes the venue and all its slots. This cannot be undone."
+        confirmLabel="Delete venue"
+        loadingLabel="Deleting…"
+        destructive
+        loading={del.isPending}
+        onConfirm={() => deleteTarget && del.mutate(deleteTarget.id)}
       />
     </div>
   );
