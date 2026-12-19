@@ -17,6 +17,7 @@ export default {
           '-apple-system',
           'sans-serif',
         ],
+        display: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
       },
       colors: {
         border: 'hsl(var(--border))',

@@ -39,7 +39,7 @@ export default function AdminBookingsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">Bookings</h1>
+      <h1 className="font-display mb-6 text-2xl font-normal">Bookings</h1>
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">

@@ -44,7 +44,9 @@ export default function LoginPage() {
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Welcome back</CardTitle>
+          <CardTitle className="font-display text-2xl font-medium">
+            Welcome back
+          </CardTitle>
           <CardDescription>Log in to book and manage your slots.</CardDescription>
         </CardHeader>
         <form onSubmit={onSubmit}>

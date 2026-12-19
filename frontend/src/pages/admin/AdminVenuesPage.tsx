@@ -46,7 +46,7 @@ export default function AdminVenuesPage() {
   return (
     <div className="flex min-h-[calc(100vh-10rem)] flex-col">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Venues</h1>
+        <h1 className="font-display text-2xl font-normal">Venues</h1>
         <Button onClick={openCreate}>
           <Plus className="h-4 w-4" />
           Add venue

@@ -29,7 +29,7 @@ const SPORT_IMG: Record<string, string> = {
 const sportImg = (s: string) => SPORT_IMG[s] ?? HERO_IMG;
 
 function CardSkeleton() {
-  return <div className="h-72 animate-pulse rounded-xl border bg-muted" />;
+  return <div className="h-72 animate-pulse rounded-lg border bg-muted" />;
 }
 
 export default function HomePage() {
@@ -63,7 +63,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="container pt-4">
-        <div className="relative overflow-hidden rounded-3xl duration-700 animate-in fade-in">
+        <div className="relative overflow-hidden rounded-lg duration-700 animate-in fade-in">
           <img
             src={HERO_IMG}
             alt=""
@@ -81,33 +81,33 @@ export default function HomePage() {
             className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"
           />
           <div className="relative flex flex-col gap-6 px-6 py-16 text-white [text-shadow:0_1px_14px_rgb(2_6_23/0.5)] sm:px-10 sm:py-20 lg:px-14 lg:py-24">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/90">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-amber-300/90" aria-hidden="true" />
                 {venues.data?.total ?? 4} venues
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-primary" aria-hidden="true" />
+                <Zap className="h-4 w-4 text-amber-300/90" aria-hidden="true" />
                 Live availability
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CalendarCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                <CalendarCheck className="h-4 w-4 text-amber-300/90" aria-hidden="true" />
                 Book in seconds
               </span>
             </div>
 
-            <h1 className="max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-6xl">
+            <h1 className="font-display max-w-3xl text-4xl font-medium leading-[1.06] sm:text-6xl">
               Book your next game at the{' '}
-              <span className="text-primary">best local venues</span>
+              <span className="italic text-amber-200">best local venues</span>
             </h1>
-            <p className="max-w-xl text-white/90 sm:text-lg">
+            <p className="max-w-xl text-white/85 sm:text-lg">
               Discover courts and pitches near you, check real-time
               availability, and reserve a slot in seconds — no app needed.
             </p>
 
             <form
               onSubmit={onSearch}
-              className="mt-2 flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-background p-2 text-foreground shadow-2xl [text-shadow:none] sm:flex-row sm:items-center"
+              className="mt-2 flex w-full max-w-2xl flex-col gap-2 rounded-lg bg-background p-2 text-foreground shadow-2xl [text-shadow:none] sm:flex-row sm:items-center"
             >
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -146,7 +146,7 @@ export default function HomePage() {
         <div className="container py-14">
           <div className="mb-6 flex items-end justify-between">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">
+              <h2 className="font-display text-3xl font-normal">
                 Play the sport you love
               </h2>
               <p className="text-muted-foreground">
@@ -178,7 +178,7 @@ export default function HomePage() {
       {cities.length > 0 && (
         <section className="container pb-4">
           <div className="mb-5">
-            <h2 className="text-2xl font-bold tracking-tight">
+            <h2 className="font-display text-3xl font-normal">
               Browse by city
             </h2>
             <p className="text-muted-foreground">Find venues in your city.</p>
@@ -188,7 +188,7 @@ export default function HomePage() {
               <Link
                 key={c}
                 to={`/venues?city=${encodeURIComponent(c)}`}
-                className="group flex items-center justify-between gap-3 rounded-xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex items-center justify-between gap-3 rounded-lg border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -209,7 +209,7 @@ export default function HomePage() {
       {/* Popular venues */}
       <section className="container py-14">
         <div className="mb-5 flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight">Popular venues</h2>
+          <h2 className="font-display text-3xl font-normal">Popular venues</h2>
           <Link
             to="/venues"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -242,7 +242,7 @@ function SportTile({ sport, large }: { sport: string; large?: boolean }) {
   return (
     <Link
       to={`/venues?sport=${encodeURIComponent(sport)}`}
-      className="group relative block overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group relative block overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <img
         src={sportImg(sport)}
@@ -263,8 +263,8 @@ function SportTile({ sport, large }: { sport: string; large?: boolean }) {
       </span>
       <span
         className={cn(
-          'absolute bottom-4 left-4 font-semibold text-white',
-          large ? 'text-2xl' : 'text-lg',
+          'font-display absolute bottom-4 left-4 font-medium text-white',
+          large ? 'text-3xl' : 'text-xl',
         )}
       >
         {sport}

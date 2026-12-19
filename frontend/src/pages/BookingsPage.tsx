@@ -108,7 +108,7 @@ export default function BookingsPage() {
 
   return (
     <div className="container max-w-3xl py-8">
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">My Bookings</h1>
+      <h1 className="font-display mb-6 text-3xl font-normal">My Bookings</h1>
 
       {isError ? (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-8 text-center">

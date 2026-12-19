@@ -48,7 +48,9 @@ export default function RegisterPage() {
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Create your account</CardTitle>
+          <CardTitle className="font-display text-2xl font-medium">
+            Create your account
+          </CardTitle>
           <CardDescription>Sign up to start booking venues.</CardDescription>
         </CardHeader>
         <form onSubmit={onSubmit}>

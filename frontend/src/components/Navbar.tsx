@@ -23,7 +23,7 @@ export function Navbar() {
         <div className="flex h-14 items-center justify-between gap-2 rounded-2xl border bg-background/70 pl-4 pr-2.5 shadow-sm backdrop-blur-md">
           <Link
             to="/"
-            className="flex items-center gap-2 font-semibold tracking-tight"
+            className="font-display flex items-center gap-2 text-lg font-semibold tracking-tight"
           >
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Activity className="h-4 w-4" aria-hidden="true" />

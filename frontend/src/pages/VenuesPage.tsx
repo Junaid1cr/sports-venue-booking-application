@@ -74,8 +74,8 @@ export default function VenuesPage() {
   return (
     <div className="container py-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Venues</h1>
-        <p className="text-muted-foreground">
+        <h1 className="font-display text-4xl font-normal">Venues</h1>
+        <p className="mt-1 text-muted-foreground">
           Find a court or pitch and check availability.
         </p>
       </div>
