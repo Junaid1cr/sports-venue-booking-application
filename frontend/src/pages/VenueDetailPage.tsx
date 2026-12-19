@@ -110,7 +110,7 @@ export default function VenueDetailPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-12">
         {/* Left: details */}
-        <div className="divide-y divide-border lg:col-span-2">
+        <div className="min-w-0 divide-y divide-border lg:col-span-2">
           {venue.description && (
             <section className="py-8 first:pt-0">
               <p className="section-index mb-3 text-xs font-semibold text-primary">
@@ -169,7 +169,7 @@ export default function VenueDetailPage() {
         </div>
 
         {/* Right: sticky booking card */}
-        <div>
+        <div className="min-w-0">
           <Card className="p-5 lg:sticky lg:top-24">
             <div className="mb-4 flex items-end justify-between">
               <div>

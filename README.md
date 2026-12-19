@@ -60,7 +60,6 @@ slot → 1 success, 9 conflicts.
 ├── frontend/           # React + Vite app (pages, components, lib)
 ├── docker/             # MySQL init scripts
 ├── docker-compose.yml  # mysql + backend + frontend
-├── DESIGN.md           # design system notes
 └── .env.example        # copy to .env
 ```
 
@@ -170,5 +169,7 @@ See [`.env.example`](./.env.example). Key values:
 
 ## Design
 
-The UI design system (palette, typography, components) is documented in
-[`DESIGN.md`](./DESIGN.md).
+Navy/slate theme with a Fraunces serif display face over Inter body text, ₹ (INR)
+pricing, and an editorial venue page (full-width hero, numbered sections, embedded map).
+Components follow the shadcn/ui pattern (Radix primitives + Tailwind), tuned via CSS
+variables in `frontend/src/index.css`.
