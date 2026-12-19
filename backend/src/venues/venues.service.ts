@@ -51,4 +51,19 @@ export class VenuesService {
     }
     return venue;
   }
+
+  create(data: Prisma.VenueCreateInput) {
+    return this.prisma.venue.create({ data });
+  }
+
+  async update(id: string, data: Prisma.VenueUpdateInput) {
+    await this.findOne(id);
+    return this.prisma.venue.update({ where: { id }, data });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+    await this.prisma.venue.delete({ where: { id } });
+    return { id };
+  }
 }

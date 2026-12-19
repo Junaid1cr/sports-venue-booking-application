@@ -22,6 +22,28 @@ function slotStart(slot: Slot): Date {
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listAll(page = 1, limit = 20) {
+    const [items, total] = await Promise.all([
+      this.prisma.booking.findMany({
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          slot: { include: { venue: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.booking.count(),
+    ]);
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
   listMine(userId: string) {
     return this.prisma.booking.findMany({
       where: { userId },

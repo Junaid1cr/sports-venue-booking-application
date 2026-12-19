@@ -1,0 +1,158 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { adminApi, slotsApi } from '@/lib/api';
+import type { Venue } from '@/lib/types';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  venue: Venue | null;
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
+  const queryClient = useQueryClient();
+  const [date, setDate] = useState(todayStr());
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+
+  const venueId = venue?.id ?? '';
+
+  const slots = useQuery({
+    queryKey: ['admin-slots', venueId, date],
+    queryFn: () => slotsApi.byDate(venueId, date),
+    enabled: open && !!venueId,
+  });
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-slots', venueId, date] });
+    queryClient.invalidateQueries({ queryKey: ['slots', venueId] });
+    queryClient.invalidateQueries({ queryKey: ['slot-dates', venueId] });
+  };
+
+  const add = useMutation({
+    mutationFn: () =>
+      adminApi.createSlots(venueId, date, [{ startTime: start, endTime: end }]),
+    onSuccess: () => {
+      setStart('');
+      setEnd('');
+      invalidate();
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => adminApi.deleteSlot(id),
+    onSuccess: invalidate,
+  });
+
+  const canAdd = /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Manage slots — {venue?.name}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="s-date">Date</Label>
+            <Input
+              id="s-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-end gap-2">
+            <div className="space-y-1">
+              <Label htmlFor="s-start" className="text-xs">
+                Start
+              </Label>
+              <Input
+                id="s-start"
+                type="time"
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="s-end" className="text-xs">
+                End
+              </Label>
+              <Input
+                id="s-end"
+                type="time"
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+              />
+            </div>
+            <Button
+              type="button"
+              disabled={!canAdd || add.isPending}
+              onClick={() => add.mutate()}
+            >
+              Add
+            </Button>
+          </div>
+
+          <div className="max-h-60 space-y-2 overflow-y-auto">
+            {slots.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading…</p>
+            ) : slots.data && slots.data.length > 0 ? (
+              slots.data.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                >
+                  <span className="flex items-center gap-2">
+                    {slot.startTime}–{slot.endTime}
+                    <Badge
+                      variant={
+                        slot.status === 'AVAILABLE' ? 'success' : 'secondary'
+                      }
+                    >
+                      {slot.status}
+                    </Badge>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={slot.status === 'BOOKED' || remove.isPending}
+                    title={
+                      slot.status === 'BOOKED'
+                        ? 'Cannot delete a booked slot'
+                        : 'Delete slot'
+                    }
+                    onClick={() => remove.mutate(slot.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No slots on this date yet.
+              </p>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

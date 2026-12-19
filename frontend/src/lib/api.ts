@@ -127,6 +127,41 @@ export const bookingsApi = {
   cancel: (id: string) => api.del<Booking>(`/bookings/${id}`, true),
 };
 
+// ---- Admin endpoints ----
+export interface VenueInput {
+  name: string;
+  sport: string;
+  location: string;
+  pricePerSlot: number;
+  description?: string;
+  imageUrl?: string;
+}
+
+export interface AdminBooking extends Booking {
+  user?: { id: string; name: string; email: string };
+}
+
+export const adminApi = {
+  createVenue: (data: VenueInput) =>
+    api.post<Venue>('/admin/venues', data, true),
+  updateVenue: (id: string, data: Partial<VenueInput>) =>
+    api.patch<Venue>(`/admin/venues/${id}`, data, true),
+  deleteVenue: (id: string) =>
+    api.del<{ id: string }>(`/admin/venues/${id}`, true),
+  createSlots: (
+    venueId: string,
+    date: string,
+    slots: { startTime: string; endTime: string }[],
+  ) => api.post<Slot[]>(`/admin/venues/${venueId}/slots`, { date, slots }, true),
+  deleteSlot: (id: string) =>
+    api.del<{ id: string }>(`/admin/slots/${id}`, true),
+  bookings: (page = 1, limit = 20) =>
+    api.get<Paginated<AdminBooking>>(
+      `/admin/bookings?page=${page}&limit=${limit}`,
+      true,
+    ),
+};
+
 export interface HealthResponse {
   status: string;
   db: string;

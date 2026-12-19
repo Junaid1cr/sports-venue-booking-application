@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
@@ -13,11 +13,25 @@ describe('parseDateOnly', () => {
 
 describe('SlotsService', () => {
   let service: SlotsService;
-  let prisma: { slot: { findMany: jest.Mock } };
+  let prisma: {
+    slot: {
+      findMany: jest.Mock;
+      findUnique: jest.Mock;
+      createMany: jest.Mock;
+      delete: jest.Mock;
+    };
+  };
   let venues: { findOne: jest.Mock };
 
   beforeEach(() => {
-    prisma = { slot: { findMany: jest.fn().mockResolvedValue([]) } };
+    prisma = {
+      slot: {
+        findMany: jest.fn().mockResolvedValue([]),
+        findUnique: jest.fn(),
+        createMany: jest.fn().mockResolvedValue({ count: 0 }),
+        delete: jest.fn().mockResolvedValue({}),
+      },
+    };
     venues = { findOne: jest.fn().mockResolvedValue({ id: 'v1' }) };
     service = new SlotsService(
       prisma as unknown as PrismaService,
@@ -60,5 +74,34 @@ describe('SlotsService', () => {
         distinct: ['date'],
       }),
     );
+  });
+
+  it('creates slots for a date (skipping duplicates)', async () => {
+    await service.createForDate('v1', '2026-12-25', [
+      { startTime: '10:00', endTime: '11:00' },
+    ]);
+    expect(prisma.slot.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skipDuplicates: true }),
+    );
+  });
+
+  it('deletes an available slot', async () => {
+    prisma.slot.findUnique.mockResolvedValue({
+      id: 's1',
+      status: SlotStatus.AVAILABLE,
+    });
+    await expect(service.deleteSlot('s1')).resolves.toEqual({ id: 's1' });
+    expect(prisma.slot.delete).toHaveBeenCalledWith({ where: { id: 's1' } });
+  });
+
+  it('refuses to delete a booked slot', async () => {
+    prisma.slot.findUnique.mockResolvedValue({
+      id: 's1',
+      status: SlotStatus.BOOKED,
+    });
+    await expect(service.deleteSlot('s1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(prisma.slot.delete).not.toHaveBeenCalled();
   });
 });

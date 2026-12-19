@@ -1,4 +1,5 @@
-import { Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Navbar } from '@/components/Navbar';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import BookingsPage from '@/pages/BookingsPage';
@@ -8,6 +9,8 @@ import Placeholder from '@/pages/Placeholder';
 import RegisterPage from '@/pages/RegisterPage';
 import VenueDetailPage from '@/pages/VenueDetailPage';
 import VenuesPage from '@/pages/VenuesPage';
+import AdminBookingsPage from '@/pages/admin/AdminBookingsPage';
+import AdminVenuesPage from '@/pages/admin/AdminVenuesPage';
 
 function Layout() {
   return (
@@ -37,7 +40,11 @@ export default function App() {
 
         {/* Admins only */}
         <Route element={<ProtectedRoute requireAdmin />}>
-          <Route path="/admin" element={<Placeholder title="Admin" />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/venues" replace />} />
+            <Route path="venues" element={<AdminVenuesPage />} />
+            <Route path="bookings" element={<AdminBookingsPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Placeholder title="Page not found" />} />

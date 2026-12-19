@@ -5,7 +5,14 @@ import { VenuesService } from './venues.service';
 describe('VenuesService', () => {
   let service: VenuesService;
   let prisma: {
-    venue: { findMany: jest.Mock; findUnique: jest.Mock; count: jest.Mock };
+    venue: {
+      findMany: jest.Mock;
+      findUnique: jest.Mock;
+      count: jest.Mock;
+      create: jest.Mock;
+      update: jest.Mock;
+      delete: jest.Mock;
+    };
   };
 
   beforeEach(() => {
@@ -14,6 +21,9 @@ describe('VenuesService', () => {
         findMany: jest.fn().mockResolvedValue([]),
         findUnique: jest.fn(),
         count: jest.fn().mockResolvedValue(0),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
       },
     };
     service = new VenuesService(prisma as unknown as PrismaService);
@@ -84,5 +94,36 @@ describe('VenuesService', () => {
     await expect(service.findOne('missing')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  it('creates a venue', async () => {
+    prisma.venue.create.mockResolvedValue({ id: 'v1' });
+    const data = { name: 'A', sport: 'B', location: 'C', pricePerSlot: 10 };
+    await service.create(data);
+    expect(prisma.venue.create).toHaveBeenCalledWith({ data });
+  });
+
+  it('updates an existing venue', async () => {
+    prisma.venue.findUnique.mockResolvedValue({ id: 'v1' });
+    prisma.venue.update.mockResolvedValue({ id: 'v1', pricePerSlot: 45 });
+    await service.update('v1', { pricePerSlot: 45 });
+    expect(prisma.venue.update).toHaveBeenCalledWith({
+      where: { id: 'v1' },
+      data: { pricePerSlot: 45 },
+    });
+  });
+
+  it('refuses to update a missing venue', async () => {
+    prisma.venue.findUnique.mockResolvedValue(null);
+    await expect(service.update('x', {})).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(prisma.venue.update).not.toHaveBeenCalled();
+  });
+
+  it('removes a venue', async () => {
+    prisma.venue.findUnique.mockResolvedValue({ id: 'v1' });
+    prisma.venue.delete.mockResolvedValue({ id: 'v1' });
+    await expect(service.remove('v1')).resolves.toEqual({ id: 'v1' });
   });
 });

@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
@@ -46,5 +50,41 @@ export class SlotsService {
     });
 
     return rows.map((r) => r.date.toISOString().slice(0, 10));
+  }
+
+  async createForDate(
+    venueId: string,
+    date: string,
+    times: { startTime: string; endTime: string }[],
+  ) {
+    await this.venues.findOne(venueId);
+    const parsed = parseDateOnly(date);
+
+    await this.prisma.slot.createMany({
+      data: times.map((t) => ({
+        venueId,
+        date: parsed,
+        startTime: t.startTime,
+        endTime: t.endTime,
+      })),
+      skipDuplicates: true,
+    });
+
+    return this.prisma.slot.findMany({
+      where: { venueId, date: parsed },
+      orderBy: { startTime: 'asc' },
+    });
+  }
+
+  async deleteSlot(id: string) {
+    const slot = await this.prisma.slot.findUnique({ where: { id } });
+    if (!slot) {
+      throw new NotFoundException('Slot not found');
+    }
+    if (slot.status === SlotStatus.BOOKED) {
+      throw new ConflictException('Cannot delete a booked slot');
+    }
+    await this.prisma.slot.delete({ where: { id } });
+    return { id };
   }
 }
