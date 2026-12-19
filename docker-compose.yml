@@ -19,5 +19,39 @@ services:
       timeout: 5s
       retries: 20
 
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: svb-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "mysql://${MYSQL_USER:-svb}:${MYSQL_PASSWORD:-svbpass}@mysql:3306/${MYSQL_DATABASE:-svb}"
+      API_PORT: 4000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@svb.test}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-admin1234}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Site Admin}
+    ports:
+      - "${API_PORT:-4000}:4000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+    container_name: svb-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-5173}:80"
+
 volumes:
   mysql-data:
