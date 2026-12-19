@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatPrice, formatTime12, slotStartDate } from './format';
+import {
+  formatPrice,
+  formatTime12,
+  formatTimeRange,
+  slotStartDate,
+} from './format';
 
 describe('formatPrice', () => {
   it('formats INR with the ₹ symbol and no decimals', () => {
@@ -23,6 +28,18 @@ describe('formatTime12', () => {
   it('handles midnight and noon', () => {
     expect(formatTime12('00:00')).toBe('12 AM');
     expect(formatTime12('12:00')).toBe('12 PM');
+  });
+});
+
+describe('formatTimeRange', () => {
+  it('shares the period when start and end match', () => {
+    expect(formatTimeRange('08:00', '09:00')).toBe('8–9 AM');
+    expect(formatTimeRange('17:00', '18:00')).toBe('5–6 PM');
+    expect(formatTimeRange('12:00', '13:00')).toBe('12–1 PM');
+  });
+
+  it('shows both periods when they differ', () => {
+    expect(formatTimeRange('11:00', '12:00')).toBe('11 AM–12 PM');
   });
 });
 

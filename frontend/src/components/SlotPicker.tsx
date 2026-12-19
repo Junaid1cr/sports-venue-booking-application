@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
 import { ApiError, bookingsApi, slotsApi } from '@/lib/api';
-import { formatDateLabel, formatPrice } from '@/lib/format';
+import { formatDateLabel, formatPrice, formatTimeRange } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Slot } from '@/lib/types';
 
@@ -118,13 +118,13 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
       <div>
         <p className="mb-2 text-sm font-medium">Available times</p>
         {slots.isLoading ? (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="h-9 animate-pulse rounded-md bg-muted" />
             ))}
           </div>
         ) : slots.data && slots.data.length > 0 ? (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {slots.data.map((slot) => {
               const isAvailable = slot.status === 'AVAILABLE';
               const isSelected = selected?.id === slot.id;
@@ -143,7 +143,7 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
                   )}
                   title={isAvailable ? undefined : 'Already booked'}
                 >
-                  {slot.startTime}
+                  {formatTimeRange(slot.startTime, slot.endTime)}
                 </button>
               );
             })}
@@ -162,8 +162,8 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
           <div>
             <p className="font-medium text-primary">Booking confirmed</p>
             <p className="text-muted-foreground">
-              {date && formatDateLabel(date)} · {booked.startTime}–
-              {booked.endTime}.{' '}
+              {date && formatDateLabel(date)} ·{' '}
+              {formatTimeRange(booked.startTime, booked.endTime)}.{' '}
               <Link to="/bookings" className="text-primary hover:underline">
                 View my bookings
               </Link>
@@ -185,8 +185,8 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
           <p className="mb-3 text-sm">
             Selected:{' '}
             <span className="font-medium">
-              {date && formatDateLabel(date)} · {selected.startTime}–
-              {selected.endTime}
+              {date && formatDateLabel(date)} ·{' '}
+              {formatTimeRange(selected.startTime, selected.endTime)}
             </span>{' '}
             · {formatPrice(pricePerSlot)}
           </p>

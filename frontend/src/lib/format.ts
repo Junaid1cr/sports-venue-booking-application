@@ -23,6 +23,14 @@ export function formatTime12(hhmm: string): string {
     : `${h12}:${String(m).padStart(2, '0')} ${period}`;
 }
 
+/** "08:00","09:00" → "8–9 AM"; "11:00","12:00" → "11 AM–12 PM". */
+export function formatTimeRange(start: string, end: string): string {
+  const s = formatTime12(start);
+  const e = formatTime12(end);
+  const samePeriod = s.slice(-2) === e.slice(-2);
+  return samePeriod ? `${s.slice(0, -3)}–${e}` : `${s}–${e}`;
+}
+
 export function formatPrice(amount: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
