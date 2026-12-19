@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { VenuesModule } from './venues/venues.module';
 
 @Module({
   imports: [
@@ -16,7 +17,8 @@ import { UsersModule } from './users/users.module';
     HealthModule,
     UsersModule,
     AuthModule,
-    // Feature modules (venues, slots, bookings, admin) are added in later phases.
+    VenuesModule,
+    // Feature modules (slots, bookings, admin) are added in later phases.
   ],
 })
 export class AppModule {}

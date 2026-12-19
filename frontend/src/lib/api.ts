@@ -2,7 +2,13 @@
  * Thin fetch wrapper around the API.
  * Attaches the Bearer token (from localStorage) and normalises errors.
  */
-import type { AuthResponse, User } from './types';
+import type {
+  AuthResponse,
+  Paginated,
+  User,
+  Venue,
+  VenueFilterOptions,
+} from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -74,6 +80,38 @@ export const authApi = {
   login: (email: string, password: string) =>
     api.post<AuthResponse>('/auth/login', { email, password }),
   me: () => api.get<User>('/auth/me', true),
+};
+
+// ---- Venue endpoints ----
+export interface VenueFilters {
+  q?: string;
+  sport?: string;
+  location?: string;
+  page?: number;
+  limit?: number;
+}
+
+function toQuery(params: Record<string, string | number | undefined>): string {
+  const entries = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== '')
+    .map(([k, v]) => [k, String(v)] as [string, string]);
+  if (entries.length === 0) return '';
+  return `?${new URLSearchParams(entries).toString()}`;
+}
+
+export const venuesApi = {
+  list: (filters: VenueFilters = {}) =>
+    api.get<Paginated<Venue>>(
+      `/venues${toQuery({
+        q: filters.q,
+        sport: filters.sport,
+        location: filters.location,
+        page: filters.page,
+        limit: filters.limit,
+      })}`,
+    ),
+  filterOptions: () => api.get<VenueFilterOptions>('/venues/filters'),
+  get: (id: string) => api.get<Venue>(`/venues/${id}`),
 };
 
 export interface HealthResponse {

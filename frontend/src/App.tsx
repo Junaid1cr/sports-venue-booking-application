@@ -5,6 +5,8 @@ import HomePage from '@/pages/HomePage';
 import LoginPage from '@/pages/LoginPage';
 import Placeholder from '@/pages/Placeholder';
 import RegisterPage from '@/pages/RegisterPage';
+import VenueDetailPage from '@/pages/VenueDetailPage';
+import VenuesPage from '@/pages/VenuesPage';
 
 function Layout() {
   return (
@@ -24,7 +26,8 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/venues" element={<Placeholder title="Venues" />} />
+        <Route path="/venues" element={<VenuesPage />} />
+        <Route path="/venues/:id" element={<VenueDetailPage />} />
 
         {/* Authenticated users only */}
         <Route element={<ProtectedRoute />}>

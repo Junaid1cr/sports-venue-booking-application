@@ -12,3 +12,28 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+export interface Venue {
+  id: string;
+  name: string;
+  sport: string;
+  location: string;
+  pricePerSlot: number;
+  description?: string | null;
+  imageUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VenueFilterOptions {
+  sports: string[];
+  locations: string[];
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
