@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CalendarClock, MapPin } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { SlotPicker } from '@/components/SlotPicker';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiError, venuesApi } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
@@ -80,19 +80,14 @@ export default function VenueDetailPage() {
 
         <div>
           <Card className="p-5">
-            <p className="text-sm text-muted-foreground">Price per slot</p>
-            <p className="text-2xl font-bold">
-              {formatPrice(venue.pricePerSlot)}
-            </p>
-
-            <div className="mt-5 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-              <CalendarClock className="mx-auto mb-2 h-6 w-6" />
-              Date picker &amp; available slots arrive in the next phase.
+            <div className="mb-4">
+              <p className="text-sm text-muted-foreground">Price per slot</p>
+              <p className="text-2xl font-bold">
+                {formatPrice(venue.pricePerSlot)}
+              </p>
             </div>
 
-            <Button className="mt-4 w-full" disabled>
-              Select a slot
-            </Button>
+            <SlotPicker venueId={venue.id} pricePerSlot={venue.pricePerSlot} />
           </Card>
         </div>
       </div>

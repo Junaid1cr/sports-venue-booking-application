@@ -30,6 +30,17 @@ export interface VenueFilterOptions {
   locations: string[];
 }
 
+export type SlotStatus = 'AVAILABLE' | 'BOOKED' | 'BLOCKED';
+
+export interface Slot {
+  id: string;
+  venueId: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: SlotStatus;
+}
+
 export interface Paginated<T> {
   items: T[];
   total: number;

@@ -5,6 +5,7 @@
 import type {
   AuthResponse,
   Paginated,
+  Slot,
   User,
   Venue,
   VenueFilterOptions,
@@ -112,6 +113,14 @@ export const venuesApi = {
     ),
   filterOptions: () => api.get<VenueFilterOptions>('/venues/filters'),
   get: (id: string) => api.get<Venue>(`/venues/${id}`),
+};
+
+// ---- Slot endpoints ----
+export const slotsApi = {
+  availableDates: (venueId: string) =>
+    api.get<string[]>(`/venues/${venueId}/slots/dates`),
+  byDate: (venueId: string, date: string) =>
+    api.get<Slot[]>(`/venues/${venueId}/slots?date=${date}`),
 };
 
 export interface HealthResponse {
