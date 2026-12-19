@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +30,10 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
   const [date, setDate] = useState(todayStr());
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
 
   const venueId = venue?.id ?? '';
 
@@ -62,6 +67,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
   const canAdd = /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end);
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
@@ -140,7 +146,12 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                         ? 'Cannot delete a booked slot'
                         : 'Delete slot'
                     }
-                    onClick={() => remove.mutate(slot.id)}
+                    onClick={() =>
+                      setDeleteTarget({
+                        id: slot.id,
+                        label: `${slot.startTime}–${slot.endTime}`,
+                      })
+                    }
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -155,5 +166,29 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
         </div>
       </DialogContent>
     </Dialog>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(o) => {
+          if (!o) setDeleteTarget(null);
+        }}
+        title="Delete this slot?"
+        description={
+          deleteTarget
+            ? `The ${deleteTarget.label} slot on ${date} will be removed. This can't be undone.`
+            : undefined
+        }
+        confirmLabel="Delete slot"
+        loadingLabel="Deleting…"
+        destructive
+        loading={remove.isPending}
+        onConfirm={() => {
+          if (!deleteTarget) return;
+          remove.mutate(deleteTarget.id, {
+            onSuccess: () => setDeleteTarget(null),
+          });
+        }}
+      />
+    </>
   );
 }
