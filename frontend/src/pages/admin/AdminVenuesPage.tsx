@@ -76,7 +76,9 @@ export default function AdminVenuesPage() {
                     <td className="px-4 py-3 text-muted-foreground">
                       {v.location}
                     </td>
-                    <td className="px-4 py-3">{formatPrice(v.pricePerSlot)}</td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {formatPrice(v.pricePerSlot)}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         {confirmId === v.id ? (
@@ -111,17 +113,22 @@ export default function AdminVenuesPage() {
                               variant="ghost"
                               size="icon"
                               title="Edit"
+                              aria-label={`Edit ${v.name}`}
                               onClick={() => openEdit(v)}
                             >
-                              <Pencil className="h-4 w-4" />
+                              <Pencil className="h-4 w-4" aria-hidden="true" />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
                               title="Delete"
+                              aria-label={`Delete ${v.name}`}
                               onClick={() => setConfirmId(v.id)}
                             >
-                              <Trash2 className="h-4 w-4 text-destructive" />
+                              <Trash2
+                                className="h-4 w-4 text-destructive"
+                                aria-hidden="true"
+                              />
                             </Button>
                           </>
                         )}

@@ -134,6 +134,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                     variant="ghost"
                     size="icon"
                     disabled={slot.status === 'BOOKED' || remove.isPending}
+                    aria-label={`Delete ${slot.startTime} slot`}
                     title={
                       slot.status === 'BOOKED'
                         ? 'Cannot delete a booked slot'
@@ -141,7 +142,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                     }
                     onClick={() => remove.mutate(slot.id)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </div>
               ))

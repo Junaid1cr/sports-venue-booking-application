@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from '@/components/admin/AdminLayout';
+import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import BookingsPage from '@/pages/BookingsPage';
@@ -14,11 +15,12 @@ import AdminVenuesPage from '@/pages/admin/AdminVenuesPage';
 
 function Layout() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-dots flex min-h-screen flex-col bg-background">
       <Navbar />
-      <main>
+      <main className="flex-1">
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 }

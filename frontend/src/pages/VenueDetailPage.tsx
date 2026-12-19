@@ -47,15 +47,17 @@ export default function VenueDetailPage() {
         to="/venues"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         All venues
       </Link>
 
-      <div className="aspect-[21/9] w-full overflow-hidden rounded-xl bg-muted">
+      <div className="aspect-[21/9] w-full overflow-hidden rounded-xl border bg-muted">
         {venue.imageUrl && (
           <img
             src={venue.imageUrl}
             alt={venue.name}
+            width={1600}
+            height={686}
             className="h-full w-full object-cover"
           />
         )}
@@ -68,7 +70,7 @@ export default function VenueDetailPage() {
             <Badge>{venue.sport}</Badge>
           </div>
           <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
-            <MapPin className="h-4 w-4" />
+            <MapPin className="h-4 w-4" aria-hidden="true" />
             {venue.location}
           </p>
           {venue.description && (
@@ -82,7 +84,7 @@ export default function VenueDetailPage() {
           <Card className="p-5">
             <div className="mb-4">
               <p className="text-sm text-muted-foreground">Price per slot</p>
-              <p className="text-2xl font-bold">
+              <p className="text-2xl font-bold tabular-nums">
                 {formatPrice(venue.pricePerSlot)}
               </p>
             </div>

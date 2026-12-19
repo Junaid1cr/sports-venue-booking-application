@@ -6,6 +6,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { VenueCard } from '@/components/VenueCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,9 +31,12 @@ const selectClass =
   'h-10 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export default function VenuesPage() {
-  const [q, setQ] = useState('');
-  const [sport, setSport] = useState('');
-  const [location, setLocation] = useState('');
+  const [searchParams] = useSearchParams();
+  const [q, setQ] = useState(() => searchParams.get('q') ?? '');
+  const [sport, setSport] = useState(() => searchParams.get('sport') ?? '');
+  const [location, setLocation] = useState(
+    () => searchParams.get('location') ?? '',
+  );
   const [page, setPage] = useState(1);
 
   // Any filter change resets to the first page.
