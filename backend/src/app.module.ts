@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { VenuesModule } from './venues/venues.module';
 import { SlotsModule } from './slots/slots.module';
+import { BookingsModule } from './bookings/bookings.module';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { SlotsModule } from './slots/slots.module';
     AuthModule,
     VenuesModule,
     SlotsModule,
-    // Feature modules (bookings, admin) are added in later phases.
+    BookingsModule,
+    // Feature modules (admin) are added in later phases.
   ],
 })
 export class AppModule {}

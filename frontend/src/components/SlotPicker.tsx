@@ -1,7 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
-import { slotsApi } from '@/lib/api';
+import { ApiError, bookingsApi, slotsApi } from '@/lib/api';
 import { formatDateLabel, formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Slot } from '@/lib/types';
@@ -9,20 +12,23 @@ import type { Slot } from '@/lib/types';
 interface SlotPickerProps {
   venueId: string;
   pricePerSlot: number;
-  /** Provided in a later phase to enable booking. */
-  onBook?: (slot: Slot) => void;
 }
 
-export function SlotPicker({ venueId, pricePerSlot, onBook }: SlotPickerProps) {
+export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+
   const [date, setDate] = useState<string | null>(null);
   const [selected, setSelected] = useState<Slot | null>(null);
+  const [booked, setBooked] = useState<Slot | null>(null);
 
   const dates = useQuery({
     queryKey: ['slot-dates', venueId],
     queryFn: () => slotsApi.availableDates(venueId),
   });
 
-  // Default to the first available date once loaded.
   useEffect(() => {
     if (!date && dates.data && dates.data.length > 0) {
       setDate(dates.data[0]);
@@ -35,10 +41,43 @@ export function SlotPicker({ venueId, pricePerSlot, onBook }: SlotPickerProps) {
     enabled: !!date,
   });
 
-  // Clear a stale selection whenever the day changes.
   useEffect(() => {
     setSelected(null);
   }, [date]);
+
+  const booking = useMutation({
+    mutationFn: (slot: Slot) => bookingsApi.create(slot.id),
+    onSuccess: (_data, slot) => {
+      setBooked(slot);
+      setSelected(null);
+      // Refresh availability — the booked slot is now unavailable.
+      queryClient.invalidateQueries({ queryKey: ['slots', venueId] });
+      queryClient.invalidateQueries({ queryKey: ['slot-dates', venueId] });
+    },
+    onError: () => {
+      // On a lost race (409) the grid is stale — refresh it.
+      queryClient.invalidateQueries({ queryKey: ['slots', venueId, date] });
+    },
+  });
+
+  const handleBook = () => {
+    if (!selected) return;
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    setBooked(null);
+    booking.mutate(selected);
+  };
+
+  const bookingError =
+    booking.error instanceof ApiError
+      ? booking.error.status === 409
+        ? 'That time was just taken. Please pick another slot.'
+        : booking.error.message
+      : booking.error
+        ? 'Could not complete the booking.'
+        : null;
 
   if (dates.isLoading) {
     return <div className="h-24 animate-pulse rounded-lg bg-muted" />;
@@ -96,7 +135,8 @@ export function SlotPicker({ venueId, pricePerSlot, onBook }: SlotPickerProps) {
                   onClick={() => setSelected(slot)}
                   className={cn(
                     'rounded-md border px-2 py-1.5 text-sm transition-colors',
-                    isSelected && 'border-primary bg-primary text-primary-foreground',
+                    isSelected &&
+                      'border-primary bg-primary text-primary-foreground',
                     !isSelected && isAvailable && 'hover:bg-accent',
                     !isAvailable &&
                       'cursor-not-allowed border-dashed text-muted-foreground line-through',
@@ -114,6 +154,30 @@ export function SlotPicker({ venueId, pricePerSlot, onBook }: SlotPickerProps) {
           </p>
         )}
       </div>
+
+      {/* Success banner */}
+      {booked && (
+        <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <div>
+            <p className="font-medium text-primary">Booking confirmed</p>
+            <p className="text-muted-foreground">
+              {date && formatDateLabel(date)} · {booked.startTime}–
+              {booked.endTime}.{' '}
+              <Link to="/bookings" className="text-primary hover:underline">
+                View my bookings
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Error */}
+      {bookingError && (
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {bookingError}
+        </p>
+      )}
 
       {/* Selection summary + action */}
       <div className="border-t pt-4">
@@ -133,10 +197,14 @@ export function SlotPicker({ venueId, pricePerSlot, onBook }: SlotPickerProps) {
         )}
         <Button
           className="w-full"
-          disabled={!selected || !onBook}
-          onClick={() => selected && onBook?.(selected)}
+          disabled={!selected || booking.isPending}
+          onClick={handleBook}
         >
-          {onBook ? 'Book this slot' : 'Booking arrives in the next phase'}
+          {booking.isPending
+            ? 'Booking…'
+            : isAuthenticated
+              ? 'Book this slot'
+              : 'Log in to book'}
         </Button>
       </div>
     </div>

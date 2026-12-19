@@ -4,6 +4,7 @@
  */
 import type {
   AuthResponse,
+  Booking,
   Paginated,
   Slot,
   User,
@@ -121,6 +122,12 @@ export const slotsApi = {
     api.get<string[]>(`/venues/${venueId}/slots/dates`),
   byDate: (venueId: string, date: string) =>
     api.get<Slot[]>(`/venues/${venueId}/slots?date=${date}`),
+};
+
+// ---- Booking endpoints ----
+export const bookingsApi = {
+  create: (slotId: string) =>
+    api.post<Booking>('/bookings', { slotId }, true),
 };
 
 export interface HealthResponse {

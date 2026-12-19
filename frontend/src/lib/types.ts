@@ -48,3 +48,14 @@ export interface Paginated<T> {
   limit: number;
   totalPages: number;
 }
+
+export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
+
+export interface Booking {
+  id: string;
+  slotId: string;
+  userId: string;
+  status: BookingStatus;
+  createdAt: string;
+  slot?: Slot & { venue?: Venue };
+}
