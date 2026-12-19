@@ -4,6 +4,19 @@ Discover sports venues, check live slot availability, and book — with a full a
 dashboard to manage venues, slots and bookings. Monorepo with a React frontend and a
 NestJS API backed by MySQL.
 
+## Live demo
+
+- **Web app:** https://sportvenuebooking.vercel.app
+- **API health:** https://sports-venue-booking-application.onrender.com/api/health
+
+| Role  | Email            | Password    |
+| ----- | ---------------- | ----------- |
+| Admin | `admin@svb.test` | `admin1234` |
+| User  | `user@svb.test`  | `user1234`  |
+
+> Hosted on free tiers, so the API may take **~30–60s to wake on the first request**
+> (Render cold start) — after that it's instant.
+
 ## Features
 
 - **Venue discovery** — searchable grid with **city** and **sport** filters and
@@ -16,8 +29,8 @@ NestJS API backed by MySQL.
 - **Auth & roles** — register / login with JWT; `USER` and `ADMIN` roles.
 - **Admin dashboard** — create/edit/delete venues, manage slots per date, and view all
   bookings (sidebar + data tables).
-- **Polished, responsive UI** — image-driven landing, orange/slate theme, ₹ (INR)
-  pricing, mobile nav, light textures.
+- **Polished, responsive UI** — image-driven landing, navy/slate theme with serif
+  display type, ₹ (INR) pricing, mobile nav, light textures.
 
 ### Race-safe booking
 
@@ -35,7 +48,7 @@ slot → 1 success, 9 conflicts.
 | Backend   | NestJS + Prisma                                     |
 | Database  | MySQL 8                                             |
 | Auth      | JWT (Passport), bcrypt                              |
-| Tooling   | npm workspaces, Docker Compose, Jest                |
+| Tooling   | npm workspaces, Docker Compose, Jest + Vitest       |
 
 ## Project structure
 
@@ -123,11 +136,15 @@ Registration always creates a regular `USER`; the admin is seeded.
 ## Testing
 
 ```bash
-npm test -w backend
+npm test -w backend    # 33 Jest unit tests
+npm test -w frontend   # 16 Vitest + React Testing Library tests
+npm test               # both
 ```
 
-33 backend tests cover auth, venues (filters + pagination), slots, the race-safe
-booking/cancel logic, and admin venue/slot operations.
+- **Backend (33):** auth, venues (filters + pagination), slots, the race-safe
+  booking/cancel logic, and admin venue/slot operations.
+- **Frontend (16):** price/time formatting, the debounce hook, the pagination
+  component, the confirmation dialog, and the venue card.
 
 ## Environment variables
 
