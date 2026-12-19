@@ -138,6 +138,9 @@ export interface VenueInput {
   pricePerSlot: number;
   description?: string;
   imageUrl?: string;
+  openTime?: string;
+  closeTime?: string;
+  amenities?: string;
 }
 
 export interface AdminBooking extends Booking {

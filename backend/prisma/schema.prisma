@@ -46,6 +46,11 @@ model Venue {
   pricePerSlot Int // price in minor units or whole currency; kept integer for simplicity
   description  String?  @db.Text
   imageUrl     String?
+  openTime     String   @default("06:00")
+  closeTime    String   @default("22:00")
+  amenities    String   @default("")
+  rating       Float?
+  ratingCount  Int      @default(0)
   slots        Slot[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

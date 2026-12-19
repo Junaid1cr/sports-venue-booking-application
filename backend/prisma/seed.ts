@@ -62,7 +62,22 @@ const VENUE_DATA: {
   { name: 'Topspin Tennis', sport: 'Tennis', city: 'Chennai', location: 'OMR', pricePerSlot: 800, description: 'Modern hard courts on the IT corridor.' },
 ];
 
-const VENUES = VENUE_DATA.map((v) => ({ ...v, imageUrl: IMG[v.sport] }));
+const AMENITIES: Record<string, string> = {
+  Football: 'Floodlights,Parking,Changing Room,Drinking Water,First Aid',
+  Basketball: 'Indoor,Air Conditioning,Parking,Drinking Water,Seating',
+  Tennis: 'Floodlights,Parking,Changing Room,Drinking Water,Washroom',
+  Badminton: 'Indoor,Air Conditioning,Parking,Drinking Water,Washroom',
+};
+
+const VENUES = VENUE_DATA.map((v, i) => ({
+  ...v,
+  imageUrl: IMG[v.sport],
+  openTime: '06:00',
+  closeTime: '22:00',
+  amenities: AMENITIES[v.sport] ?? 'Parking,Drinking Water',
+  rating: Math.round((4.1 + ((i * 7) % 8) / 10) * 10) / 10,
+  ratingCount: 12 + ((i * 13) % 80),
+}));
 
 const TIME_SLOTS = [
   ['08:00', '09:00'],

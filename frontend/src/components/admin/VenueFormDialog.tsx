@@ -26,6 +26,9 @@ const empty: VenueInput = {
   pricePerSlot: 0,
   description: '',
   imageUrl: '',
+  openTime: '06:00',
+  closeTime: '22:00',
+  amenities: '',
 };
 
 export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
@@ -46,6 +49,9 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
               pricePerSlot: venue.pricePerSlot,
               description: venue.description ?? '',
               imageUrl: venue.imageUrl ?? '',
+              openTime: venue.openTime,
+              closeTime: venue.closeTime,
+              amenities: venue.amenities,
             }
           : empty,
       );
@@ -142,6 +148,35 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
                 onChange={(e) => set('location', e.target.value)}
               />
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="v-open">Opens</Label>
+              <Input
+                id="v-open"
+                type="time"
+                value={form.openTime}
+                onChange={(e) => set('openTime', e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-close">Closes</Label>
+              <Input
+                id="v-close"
+                type="time"
+                value={form.closeTime}
+                onChange={(e) => set('closeTime', e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="v-amenities">Amenities (comma-separated)</Label>
+            <Input
+              id="v-amenities"
+              placeholder="Parking, Floodlights, Drinking Water…"
+              value={form.amenities}
+              onChange={(e) => set('amenities', e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="v-image">Image URL</Label>

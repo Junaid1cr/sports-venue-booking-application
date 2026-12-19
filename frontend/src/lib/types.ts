@@ -22,6 +22,11 @@ export interface Venue {
   pricePerSlot: number;
   description?: string | null;
   imageUrl?: string | null;
+  openTime: string;
+  closeTime: string;
+  amenities: string;
+  rating?: number | null;
+  ratingCount: number;
   createdAt: string;
   updatedAt: string;
 }
