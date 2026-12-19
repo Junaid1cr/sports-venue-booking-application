@@ -1,6 +1,5 @@
 # dependencies
 node_modules/
-.pnpm-store/
 
 # builds
 dist/
@@ -19,7 +18,6 @@ backend/prisma/*.db
 # logs
 *.log
 npm-debug.log*
-pnpm-debug.log*
 
 # editor / os
 .DS_Store

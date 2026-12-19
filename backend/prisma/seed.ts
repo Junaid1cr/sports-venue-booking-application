@@ -1,12 +1,29 @@
 /**
  * Database seed.
  *
- * Phase 1: venues + available slots so the discovery UI has data to show.
- * Phase 2 will extend this with a seeded ADMIN user and demo bookings.
+ * - A promoted ADMIN account (from SEED_ADMIN_* env vars) so the admin UI is
+ *   testable out of the box. Normal registration only ever creates a USER.
+ * - A demo regular USER for quick logins.
+ * - Venues + available slots so the discovery UI has data to show.
  */
-import { PrismaClient, SlotStatus } from '@prisma/client';
+import { PrismaClient, Role, SlotStatus } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
+
+const SALT_ROUNDS = 10;
+
+const ADMIN = {
+  name: process.env.SEED_ADMIN_NAME ?? 'Site Admin',
+  email: process.env.SEED_ADMIN_EMAIL ?? 'admin@svb.test',
+  password: process.env.SEED_ADMIN_PASSWORD ?? 'admin1234',
+};
+
+const DEMO_USER = {
+  name: 'Demo User',
+  email: 'user@svb.test',
+  password: 'user1234',
+};
 
 const VENUES = [
   {
@@ -70,6 +87,27 @@ async function main() {
   await prisma.booking.deleteMany();
   await prisma.slot.deleteMany();
   await prisma.venue.deleteMany();
+  await prisma.user.deleteMany();
+
+  // Users — upsert so re-seeding keeps stable accounts.
+  const admin = await prisma.user.create({
+    data: {
+      name: ADMIN.name,
+      email: ADMIN.email,
+      passwordHash: await bcrypt.hash(ADMIN.password, SALT_ROUNDS),
+      role: Role.ADMIN,
+    },
+  });
+  const demoUser = await prisma.user.create({
+    data: {
+      name: DEMO_USER.name,
+      email: DEMO_USER.email,
+      passwordHash: await bcrypt.hash(DEMO_USER.password, SALT_ROUNDS),
+      role: Role.USER,
+    },
+  });
+  console.log(`  • admin: ${admin.email}`);
+  console.log(`  • user:  ${demoUser.email}`);
 
   for (const v of VENUES) {
     const venue = await prisma.venue.create({ data: v });

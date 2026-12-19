@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -12,7 +14,9 @@ import { HealthModule } from './health/health.module';
     }),
     PrismaModule,
     HealthModule,
-    // Feature modules (auth, venues, slots, bookings, admin) are added in later phases.
+    UsersModule,
+    AuthModule,
+    // Feature modules (venues, slots, bookings, admin) are added in later phases.
   ],
 })
 export class AppModule {}

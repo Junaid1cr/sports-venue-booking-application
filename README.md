@@ -13,7 +13,7 @@ React frontend and a NestJS API backed by MySQL.
 | Frontend  | React + Vite + TypeScript, Tailwind CSS, shadcn/ui |
 | Backend   | NestJS + Prisma                                    |
 | Database  | MySQL 8                                            |
-| Tooling   | pnpm workspaces, Docker Compose, Jest / Vitest     |
+| Tooling   | npm workspaces, Docker Compose, Jest / Vitest      |
 
 ## Project structure
 
@@ -29,27 +29,27 @@ React frontend and a NestJS API backed by MySQL.
 ## Prerequisites
 
 - Node.js 20+
-- pnpm 9 (`corepack enable && corepack prepare pnpm@9.15.0 --activate`)
+- npm 10+ (ships with Node)
 - Docker + Docker Compose (for local MySQL)
 
 ## Getting started
 
 ```bash
-# 1. Install dependencies
-pnpm install
+# 1. Install dependencies (installs all workspaces)
+npm install
 
 # 2. Create your local env file
 cp .env.example .env
 
 # 3. Start MySQL
-pnpm db:up
+npm run db:up
 
 # 4. Apply the schema and seed demo venues/slots
-pnpm db:migrate
-pnpm db:seed
+npm run db:migrate
+npm run db:seed
 
 # 5. Run API + web together
-pnpm dev
+npm run dev
 ```
 
 - API: http://localhost:4000/api (health: `/api/health`)
@@ -57,18 +57,18 @@ pnpm dev
 
 ## Useful scripts (run from the repo root)
 
-| Command            | Description                              |
-| ------------------ | ---------------------------------------- |
-| `pnpm dev`         | Run API and web in parallel              |
-| `pnpm dev:backend` | Run only the API                         |
-| `pnpm dev:frontend`| Run only the web app                     |
-| `pnpm build`       | Build all workspaces                     |
-| `pnpm test`        | Run all tests                            |
-| `pnpm db:up`       | Start MySQL (Docker)                     |
-| `pnpm db:down`     | Stop MySQL                               |
-| `pnpm db:migrate`  | Run Prisma migrations                    |
-| `pnpm db:seed`     | Seed demo data                           |
-| `pnpm db:studio`   | Open Prisma Studio                       |
+| Command                 | Description                 |
+| ----------------------- | --------------------------- |
+| `npm run dev`           | Run API and web in parallel |
+| `npm run dev:backend`   | Run only the API            |
+| `npm run dev:frontend`  | Run only the web app        |
+| `npm run build`         | Build all workspaces        |
+| `npm test`              | Run all tests               |
+| `npm run db:up`         | Start MySQL (Docker)        |
+| `npm run db:down`       | Stop MySQL                  |
+| `npm run db:migrate`    | Run Prisma migrations       |
+| `npm run db:seed`       | Seed demo data              |
+| `npm run db:studio`     | Open Prisma Studio          |
 
 ## Environment variables
 

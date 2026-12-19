@@ -1,20 +1,84 @@
-/** Minimal fetch wrapper around the API. Auth + typed endpoints come in later phases. */
+/**
+ * Thin fetch wrapper around the API.
+ * Attaches the Bearer token (from localStorage) and normalises errors.
+ */
+import type { AuthResponse, User } from './types';
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
-export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}/api${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+const TOKEN_KEY = 'svb.token';
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
   }
-  return res.json() as Promise<T>;
 }
+
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  auth?: boolean;
+}
+
+async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, auth = false } = opts;
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+  if (auth) {
+    const token = tokenStore.get();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${BASE_URL}/api${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (res.status === 204) return undefined as T;
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message = Array.isArray(data?.message)
+      ? data.message.join(', ')
+      : (data?.message ?? `Request failed (${res.status})`);
+    throw new ApiError(res.status, message);
+  }
+  return data as T;
+}
+
+export const api = {
+  get: <T>(path: string, auth = false) => request<T>(path, { auth }),
+  post: <T>(path: string, body?: unknown, auth = false) =>
+    request<T>(path, { method: 'POST', body, auth }),
+  patch: <T>(path: string, body?: unknown, auth = false) =>
+    request<T>(path, { method: 'PATCH', body, auth }),
+  del: <T>(path: string, auth = false) =>
+    request<T>(path, { method: 'DELETE', auth }),
+};
+
+// ---- Auth endpoints ----
+export const authApi = {
+  register: (name: string, email: string, password: string) =>
+    api.post<AuthResponse>('/auth/register', { name, email, password }),
+  login: (email: string, password: string) =>
+    api.post<AuthResponse>('/auth/login', { email, password }),
+  me: () => api.get<User>('/auth/me', true),
+};
 
 export interface HealthResponse {
   status: string;
   db: string;
   timestamp: string;
 }
-
-export const getHealth = () => apiGet<HealthResponse>('/health');
+export const getHealth = () => api.get<HealthResponse>('/health');
