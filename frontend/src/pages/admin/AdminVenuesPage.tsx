@@ -56,7 +56,7 @@ export default function AdminVenuesPage() {
               <tr>
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Sport</th>
-                <th className="px-4 py-3 font-medium">Location</th>
+                <th className="px-4 py-3 font-medium">City / Area</th>
                 <th className="px-4 py-3 font-medium">Price</th>
                 <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
@@ -74,7 +74,7 @@ export default function AdminVenuesPage() {
                     <td className="px-4 py-3 font-medium">{v.name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{v.sport}</td>
                     <td className="px-4 py-3 text-muted-foreground">
-                      {v.location}
+                      {v.city} · {v.location}
                     </td>
                     <td className="px-4 py-3 tabular-nums">
                       {formatPrice(v.pricePerSlot)}

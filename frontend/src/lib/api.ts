@@ -84,6 +84,7 @@ export const authApi = {
 export interface VenueFilters {
   q?: string;
   sport?: string;
+  city?: string;
   location?: string;
   page?: number;
   limit?: number;
@@ -103,6 +104,7 @@ export const venuesApi = {
       `/venues${toQuery({
         q: filters.q,
         sport: filters.sport,
+        city: filters.city,
         location: filters.location,
         page: filters.page,
         limit: filters.limit,
@@ -131,6 +133,7 @@ export const bookingsApi = {
 export interface VenueInput {
   name: string;
   sport: string;
+  city: string;
   location: string;
   pricePerSlot: number;
   description?: string;

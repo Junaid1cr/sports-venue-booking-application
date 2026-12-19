@@ -17,6 +17,7 @@ export interface Venue {
   id: string;
   name: string;
   sport: string;
+  city: string;
   location: string;
   pricePerSlot: number;
   description?: string | null;
@@ -27,6 +28,7 @@ export interface Venue {
 
 export interface VenueFilterOptions {
   sports: string[];
+  cities: string[];
   locations: string[];
 }
 

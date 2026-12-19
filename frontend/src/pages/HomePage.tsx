@@ -47,7 +47,7 @@ export default function HomePage() {
   });
 
   const sports = options.data?.sports ?? [];
-  const locations = options.data?.locations ?? [];
+  const cities = options.data?.cities ?? [];
   const featured = sports[0];
   const rest = sports.slice(1, 4);
 
@@ -174,29 +174,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Locations */}
-      {locations.length > 0 && (
+      {/* Cities */}
+      {cities.length > 0 && (
         <section className="container pb-4">
           <div className="mb-5">
             <h2 className="text-2xl font-bold tracking-tight">
-              Browse by location
+              Browse by city
             </h2>
-            <p className="text-muted-foreground">
-              Find venues in your area.
-            </p>
+            <p className="text-muted-foreground">Find venues in your city.</p>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {locations.map((loc) => (
+            {cities.map((c) => (
               <Link
-                key={loc}
-                to={`/venues?location=${encodeURIComponent(loc)}`}
+                key={c}
+                to={`/venues?city=${encodeURIComponent(c)}`}
                 className="group flex items-center justify-between gap-3 rounded-xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="truncate font-medium">{loc}</span>
+                  <span className="truncate font-medium">{c}</span>
                 </span>
                 <ArrowRight
                   className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"

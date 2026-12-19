@@ -50,7 +50,9 @@ export function Navbar() {
 
           <div className="flex items-center gap-1.5">
             {isAuthenticated ? (
-              <UserMenu />
+              <div className="hidden md:block">
+                <UserMenu />
+              </div>
             ) : (
               <>
                 <Link

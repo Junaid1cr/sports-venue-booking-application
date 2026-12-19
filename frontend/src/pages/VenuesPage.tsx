@@ -11,6 +11,7 @@ import { VenueCard } from '@/components/VenueCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { venuesApi, type VenueFilters } from '@/lib/api';
+import { useDebounce } from '@/lib/useDebounce';
 
 const PAGE_SIZE = 12;
 
@@ -34,20 +35,21 @@ export default function VenuesPage() {
   const [searchParams] = useSearchParams();
   const [q, setQ] = useState(() => searchParams.get('q') ?? '');
   const [sport, setSport] = useState(() => searchParams.get('sport') ?? '');
-  const [location, setLocation] = useState(
-    () => searchParams.get('location') ?? '',
-  );
+  const [city, setCity] = useState(() => searchParams.get('city') ?? '');
   const [page, setPage] = useState(1);
+
+  // Debounce the free-text search so we don't fire a request per keystroke.
+  const debouncedQ = useDebounce(q, 400);
 
   // Any filter change resets to the first page.
   useEffect(() => {
     setPage(1);
-  }, [q, sport, location]);
+  }, [debouncedQ, sport, city]);
 
   const filters: VenueFilters = {
-    q: q.trim() || undefined,
+    q: debouncedQ.trim() || undefined,
     sport: sport || undefined,
-    location: location || undefined,
+    city: city || undefined,
     page,
     limit: PAGE_SIZE,
   };
@@ -63,11 +65,11 @@ export default function VenuesPage() {
     placeholderData: keepPreviousData,
   });
 
-  const hasFilters = !!(q || sport || location);
+  const hasFilters = !!(q || sport || city);
   const clearFilters = () => {
     setQ('');
     setSport('');
-    setLocation('');
+    setCity('');
   };
 
   const data = venues.data;
@@ -107,15 +109,15 @@ export default function VenuesPage() {
           ))}
         </select>
         <select
-          aria-label="Filter by location"
+          aria-label="Filter by city"
           className={selectClass}
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
         >
-          <option value="">All locations</option>
-          {options.data?.locations.map((l) => (
-            <option key={l} value={l}>
-              {l}
+          <option value="">All cities</option>
+          {options.data?.cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
             </option>
           ))}
         </select>

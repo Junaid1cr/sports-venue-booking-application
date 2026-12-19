@@ -21,6 +21,11 @@ export class CreateVenueDto {
 
   @IsString()
   @MinLength(2)
+  @MaxLength(80)
+  city!: string;
+
+  @IsString()
+  @MinLength(2)
   @MaxLength(120)
   location!: string;
 

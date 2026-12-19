@@ -35,7 +35,9 @@ export function VenueCard({ venue }: { venue: Venue }) {
           </div>
           <p className="flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 truncate">{venue.location}</span>
+            <span className="min-w-0 truncate">
+              {venue.location} · {venue.city}
+            </span>
           </p>
           <p className="pt-1 text-sm">
             <span className="text-lg font-semibold tabular-nums">

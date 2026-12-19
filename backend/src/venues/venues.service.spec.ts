@@ -78,14 +78,15 @@ describe('VenuesService', () => {
 
   it('returns distinct, sorted filter options', async () => {
     prisma.venue.findMany.mockResolvedValue([
-      { sport: 'Tennis', location: 'Riverside' },
-      { sport: 'Football', location: 'Downtown' },
-      { sport: 'Tennis', location: 'Riverside' },
+      { sport: 'Tennis', city: 'Riverside', location: 'Eastside' },
+      { sport: 'Football', city: 'Springfield', location: 'Downtown' },
+      { sport: 'Tennis', city: 'Riverside', location: 'Eastside' },
     ]);
     const result = await service.filterOptions();
     expect(result).toEqual({
       sports: ['Football', 'Tennis'],
-      locations: ['Downtown', 'Riverside'],
+      cities: ['Riverside', 'Springfield'],
+      locations: ['Downtown', 'Eastside'],
     });
   });
 
@@ -98,7 +99,13 @@ describe('VenuesService', () => {
 
   it('creates a venue', async () => {
     prisma.venue.create.mockResolvedValue({ id: 'v1' });
-    const data = { name: 'A', sport: 'B', location: 'C', pricePerSlot: 10 };
+    const data = {
+      name: 'A',
+      sport: 'B',
+      city: 'C',
+      location: 'D',
+      pricePerSlot: 10,
+    };
     await service.create(data);
     expect(prisma.venue.create).toHaveBeenCalledWith({ data });
   });

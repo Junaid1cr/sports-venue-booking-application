@@ -17,44 +17,52 @@ const DEMO_USER = {
   password: 'user1234',
 };
 
-const VENUES = [
-  {
-    name: 'Greenfield Arena',
-    sport: 'Football',
-    location: 'Downtown, Springfield',
-    pricePerSlot: 40,
-    description: 'Full-size 5-a-side turf pitch with floodlights.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&w=1200&q=70',
-  },
-  {
-    name: 'Riverside Courts',
-    sport: 'Tennis',
-    location: 'Riverside Park',
-    pricePerSlot: 25,
-    description: 'Two hard courts next to the river, bookable per hour.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1200&q=70',
-  },
-  {
-    name: 'CenterPoint Indoor',
-    sport: 'Basketball',
-    location: 'City Center',
-    pricePerSlot: 35,
-    description: 'Indoor wooden court, air-conditioned, with scoreboard.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1505666287802-931dc83948e9?auto=format&fit=crop&w=1200&q=70',
-  },
-  {
-    name: 'Smash Badminton Hall',
-    sport: 'Badminton',
-    location: 'Northside',
-    pricePerSlot: 18,
-    description: 'Four professional courts with anti-slip flooring.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=70',
-  },
+const IMG: Record<string, string> = {
+  Football:
+    'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&w=1200&q=70',
+  Tennis:
+    'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=1200&q=70',
+  Basketball:
+    'https://images.unsplash.com/photo-1505666287802-931dc83948e9?auto=format&fit=crop&w=1200&q=70',
+  Badminton:
+    'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=70',
+};
+
+const VENUE_DATA: {
+  name: string;
+  sport: string;
+  city: string;
+  location: string;
+  pricePerSlot: number;
+  description: string;
+}[] = [
+  { name: 'Greenfield Arena', sport: 'Football', city: 'Mumbai', location: 'Andheri', pricePerSlot: 1200, description: 'Full-size 5-a-side turf pitch with floodlights.' },
+  { name: 'CenterPoint Indoor', sport: 'Basketball', city: 'Mumbai', location: 'Bandra', pricePerSlot: 900, description: 'Indoor wooden court, air-conditioned, with scoreboard.' },
+  { name: 'Shuttle Pro Arena', sport: 'Badminton', city: 'Mumbai', location: 'Powai', pricePerSlot: 500, description: 'Six pro courts with anti-slip flooring and pro lighting.' },
+  { name: 'Riverside Courts', sport: 'Tennis', city: 'Bangalore', location: 'Koramangala', pricePerSlot: 700, description: 'Two hard courts with a shaded seating area.' },
+  { name: 'Ace Tennis Club', sport: 'Tennis', city: 'Bangalore', location: 'Indiranagar', pricePerSlot: 800, description: 'Clay and hard courts with a members lounge.' },
+  { name: 'Smash Badminton Hall', sport: 'Badminton', city: 'Delhi', location: 'Saket', pricePerSlot: 450, description: 'Four professional courts with anti-slip flooring.' },
+  { name: 'Grand Slam Courts', sport: 'Tennis', city: 'Delhi', location: 'Dwarka', pricePerSlot: 950, description: 'Premium hard courts with floodlights and coaching.' },
+  { name: 'Kickoff Turf', sport: 'Football', city: 'Chennai', location: 'Velachery', pricePerSlot: 1100, description: '7-a-side turf pitch, lights until late.' },
+  { name: 'Downtown Hoops', sport: 'Basketball', city: 'Chennai', location: 'Anna Nagar', pricePerSlot: 800, description: 'Street-style indoor court with full scoreboard.' },
+  { name: 'Marine Drive Futsal', sport: 'Football', city: 'Mumbai', location: 'Juhu', pricePerSlot: 1000, description: 'Seaside 5-a-side futsal turf with night lights.' },
+  { name: 'Hoopster Court', sport: 'Basketball', city: 'Mumbai', location: 'Dadar', pricePerSlot: 850, description: 'Covered half-court with pro hoops and seating.' },
+  { name: 'Smash Point', sport: 'Badminton', city: 'Mumbai', location: 'Malad', pricePerSlot: 550, description: 'Eight wooden courts with excellent ventilation.' },
+  { name: 'Baseline Tennis', sport: 'Tennis', city: 'Mumbai', location: 'Thane', pricePerSlot: 650, description: 'Synthetic hard courts with coaching available.' },
+  { name: 'Turf Nation', sport: 'Football', city: 'Bangalore', location: 'Whitefield', pricePerSlot: 1100, description: 'Premium 7-a-side turf with changing rooms.' },
+  { name: 'Dunk House', sport: 'Basketball', city: 'Bangalore', location: 'HSR Layout', pricePerSlot: 900, description: 'Full indoor court with a glass backboard.' },
+  { name: 'Feather Courts', sport: 'Badminton', city: 'Bangalore', location: 'Jayanagar', pricePerSlot: 480, description: 'Six synthetic courts, early-morning slots available.' },
+  { name: 'Deuce Club', sport: 'Tennis', city: 'Bangalore', location: 'Marathahalli', pricePerSlot: 750, description: 'Two clay courts with a relaxed clubhouse.' },
+  { name: 'Capital Turf', sport: 'Football', city: 'Delhi', location: 'Rohini', pricePerSlot: 1150, description: 'Large turf with two bookable halves.' },
+  { name: 'Slam Dunk Arena', sport: 'Basketball', city: 'Delhi', location: 'Hauz Khas', pricePerSlot: 950, description: 'Indoor court with scoreboard and AC.' },
+  { name: 'Rally Badminton', sport: 'Badminton', city: 'Delhi', location: 'Janakpuri', pricePerSlot: 500, description: 'Four pro courts with anti-slip mats.' },
+  { name: 'Court Kings Tennis', sport: 'Tennis', city: 'Delhi', location: 'Vasant Kunj', pricePerSlot: 1000, description: 'Floodlit hard courts open until late.' },
+  { name: 'Marina Turf', sport: 'Football', city: 'Chennai', location: 'Adyar', pricePerSlot: 1050, description: '5-a-side turf close to the beach.' },
+  { name: 'Net Rush Badminton', sport: 'Badminton', city: 'Chennai', location: 'T. Nagar', pricePerSlot: 470, description: 'Central courts with easy parking.' },
+  { name: 'Topspin Tennis', sport: 'Tennis', city: 'Chennai', location: 'OMR', pricePerSlot: 800, description: 'Modern hard courts on the IT corridor.' },
 ];
+
+const VENUES = VENUE_DATA.map((v) => ({ ...v, imageUrl: IMG[v.sport] }));
 
 const TIME_SLOTS = [
   ['08:00', '09:00'],

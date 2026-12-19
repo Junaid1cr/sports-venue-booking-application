@@ -24,6 +24,12 @@ export class UpdateVenueDto {
   @IsOptional()
   @IsString()
   @MinLength(2)
+  @MaxLength(80)
+  city?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
   @MaxLength(120)
   location?: string;
 

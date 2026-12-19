@@ -21,6 +21,7 @@ interface Props {
 const empty: VenueInput = {
   name: '',
   sport: '',
+  city: '',
   location: '',
   pricePerSlot: 0,
   description: '',
@@ -40,6 +41,7 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
           ? {
               name: venue.name,
               sport: venue.sport,
+              city: venue.city,
               location: venue.location,
               pricePerSlot: venue.pricePerSlot,
               description: venue.description ?? '',
@@ -121,14 +123,25 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="v-location">Location</Label>
-            <Input
-              id="v-location"
-              required
-              value={form.location}
-              onChange={(e) => set('location', e.target.value)}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="v-city">City</Label>
+              <Input
+                id="v-city"
+                required
+                value={form.city}
+                onChange={(e) => set('city', e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="v-location">Area</Label>
+              <Input
+                id="v-location"
+                required
+                value={form.location}
+                onChange={(e) => set('location', e.target.value)}
+              />
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="v-image">Image URL</Label>

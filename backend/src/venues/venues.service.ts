@@ -11,6 +11,7 @@ export class VenuesService {
     const where: Prisma.VenueWhereInput = {};
     if (query.q) where.name = { contains: query.q };
     if (query.sport) where.sport = query.sport;
+    if (query.city) where.city = query.city;
     if (query.location) where.location = query.location;
 
     const page = query.page ?? 1;
@@ -37,11 +38,12 @@ export class VenuesService {
 
   async filterOptions() {
     const venues = await this.prisma.venue.findMany({
-      select: { sport: true, location: true },
+      select: { sport: true, city: true, location: true },
     });
     const sports = [...new Set(venues.map((v) => v.sport))].sort();
+    const cities = [...new Set(venues.map((v) => v.city))].sort();
     const locations = [...new Set(venues.map((v) => v.location))].sort();
-    return { sports, locations };
+    return { sports, cities, locations };
   }
 
   async findOne(id: string) {

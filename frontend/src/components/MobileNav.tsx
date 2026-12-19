@@ -1,6 +1,7 @@
-import { Menu } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
+import { Avatar } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +11,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function MobileNav() {
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+
+  const roleLabel = user?.role === 'ADMIN' ? 'Admin' : 'Member';
 
   return (
     <DropdownMenu>
@@ -21,7 +24,25 @@ export function MobileNav() {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-[12rem]">
+      <DropdownMenuContent align="end" className="min-w-[14rem]">
+        {isAuthenticated && user && (
+          <>
+            <div className="flex items-center gap-3 px-2 py-2">
+              <Avatar name={user.name} />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {user.email}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {roleLabel}
+                </p>
+              </div>
+            </div>
+            <DropdownMenuSeparator />
+          </>
+        )}
+
         <DropdownMenuItem onSelect={() => navigate('/venues')}>
           Venues
         </DropdownMenuItem>
@@ -35,9 +56,22 @@ export function MobileNav() {
             Admin
           </DropdownMenuItem>
         )}
-        {!isAuthenticated && (
+
+        <DropdownMenuSeparator />
+
+        {isAuthenticated ? (
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onSelect={() => {
+              logout();
+              navigate('/');
+            }}
+          >
+            <LogOut className="h-4 w-4" />
+            Log out
+          </DropdownMenuItem>
+        ) : (
           <>
-            <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/login')}>
               Log in
             </DropdownMenuItem>

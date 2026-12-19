@@ -14,8 +14,8 @@ export function formatDateLabel(date: string): string {
   });
 }
 
-export function formatPrice(amount: number, currency = 'USD'): string {
-  return new Intl.NumberFormat(undefined, {
+export function formatPrice(amount: number, currency = 'INR'): string {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
     maximumFractionDigits: 0,

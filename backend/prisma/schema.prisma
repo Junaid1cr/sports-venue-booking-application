@@ -41,6 +41,7 @@ model Venue {
   id           String   @id @default(cuid())
   name         String
   sport        String
+  city         String
   location     String
   pricePerSlot Int // price in minor units or whole currency; kept integer for simplicity
   description  String?  @db.Text
@@ -50,6 +51,7 @@ model Venue {
   updatedAt    DateTime @updatedAt
 
   @@index([sport])
+  @@index([city])
   @@index([location])
 }
 
