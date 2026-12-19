@@ -9,10 +9,6 @@ import { Role } from '@prisma/client';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { AuthenticatedUser } from '../types';
 
-/**
- * Checks the role on req.user (set by JwtStrategy) against @Roles(...).
- * Use together with JwtAuthGuard, which must run first to populate req.user.
- */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}

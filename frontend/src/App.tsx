@@ -1,6 +1,7 @@
 import { Outlet, Route, Routes } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import BookingsPage from '@/pages/BookingsPage';
 import HomePage from '@/pages/HomePage';
 import LoginPage from '@/pages/LoginPage';
 import Placeholder from '@/pages/Placeholder';
@@ -31,7 +32,7 @@ export default function App() {
 
         {/* Authenticated users only */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/bookings" element={<Placeholder title="My Bookings" />} />
+          <Route path="/bookings" element={<BookingsPage />} />
         </Route>
 
         {/* Admins only */}

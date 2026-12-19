@@ -27,7 +27,6 @@ export class AuthService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, SALT_ROUNDS);
-    // Registration always creates a regular USER. Admin is granted separately.
     const user = await this.users.create({
       name: dto.name,
       email: dto.email,

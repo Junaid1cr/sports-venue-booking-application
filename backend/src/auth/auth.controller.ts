@@ -20,7 +20,6 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
-  /** Returns the current user, derived from the verified token. */
   @UseGuards(JwtAuthGuard)
   @Get('me')
   me(@CurrentUser() user: AuthenticatedUser) {

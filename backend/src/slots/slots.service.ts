@@ -3,7 +3,6 @@ import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
 
-/** Parse a YYYY-MM-DD string into a UTC-midnight Date (matches @db.Date columns). */
 export function parseDateOnly(input: string): Date {
   const [y, m, d] = input.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));
@@ -23,9 +22,7 @@ export class SlotsService {
     private readonly venues: VenuesService,
   ) {}
 
-  /** All slots for a venue on a given day, ordered by start time (any status). */
   async findByVenueAndDate(venueId: string, date: string) {
-    // Throws 404 if the venue does not exist.
     await this.venues.findOne(venueId);
 
     return this.prisma.slot.findMany({
@@ -34,7 +31,6 @@ export class SlotsService {
     });
   }
 
-  /** Upcoming dates (today onward) that still have at least one available slot. */
   async availableDates(venueId: string): Promise<string[]> {
     await this.venues.findOne(venueId);
 
@@ -49,7 +45,6 @@ export class SlotsService {
       orderBy: { date: 'asc' },
     });
 
-    // Return plain YYYY-MM-DD strings.
     return rows.map((r) => r.date.toISOString().slice(0, 10));
   }
 }

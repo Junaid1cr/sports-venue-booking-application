@@ -24,7 +24,6 @@ export class UsersService {
     return this.prisma.user.create({ data });
   }
 
-  /** Strip the password hash before a user is returned to a client. */
   static toPublic(user: User): PublicUser {
     return {
       id: user.id,

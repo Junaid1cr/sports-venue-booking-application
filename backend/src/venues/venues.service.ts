@@ -35,7 +35,6 @@ export class VenuesService {
     };
   }
 
-  /** Distinct sports and locations, for populating the filter dropdowns. */
   async filterOptions() {
     const venues = await this.prisma.venue.findMany({
       select: { sport: true, location: true },

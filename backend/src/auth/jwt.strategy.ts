@@ -18,11 +18,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  /**
-   * Runs only after the token signature and expiry are verified.
-   * Whatever this returns becomes `req.user`. We trust the user id from the
-   * token (`sub`) as the single source of truth for who the caller is.
-   */
   validate(payload: JwtPayload): AuthenticatedUser {
     if (!payload?.sub) {
       throw new UnauthorizedException();

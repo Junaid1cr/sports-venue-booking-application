@@ -1,11 +1,3 @@
-/**
- * Database seed.
- *
- * - A promoted ADMIN account (from SEED_ADMIN_* env vars) so the admin UI is
- *   testable out of the box. Normal registration only ever creates a USER.
- * - A demo regular USER for quick logins.
- * - Venues + available slots so the discovery UI has data to show.
- */
 import { PrismaClient, Role, SlotStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
@@ -64,7 +56,6 @@ const VENUES = [
   },
 ];
 
-// Daily time slots to generate for each venue.
 const TIME_SLOTS = [
   ['08:00', '09:00'],
   ['09:00', '10:00'],
@@ -89,7 +80,6 @@ async function main() {
   await prisma.venue.deleteMany();
   await prisma.user.deleteMany();
 
-  // Users — upsert so re-seeding keeps stable accounts.
   const admin = await prisma.user.create({
     data: {
       name: ADMIN.name,

@@ -5,7 +5,6 @@ interface ProtectedRouteProps {
   requireAdmin?: boolean;
 }
 
-/** Gates child routes behind authentication (and optionally the ADMIN role). */
 export function ProtectedRoute({ requireAdmin = false }: ProtectedRouteProps) {
   const { isAuthenticated, isAdmin, isLoading } = useAuth();
   const location = useLocation();

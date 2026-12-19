@@ -1,14 +1,34 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { BookingStatus, SlotStatus } from '@prisma/client';
+import { BookingStatus, Slot, SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+
+const WITH_VENUE = { slot: { include: { venue: true } } } as const;
+
+function slotStart(slot: Slot): Date {
+  const [hh, mm] = slot.startTime.split(':').map(Number);
+  const d = slot.date;
+  return new Date(
+    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hh, mm),
+  );
+}
 
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  listMine(userId: string) {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      include: WITH_VENUE,
+      orderBy: [{ slot: { date: 'asc' } }, { slot: { startTime: 'asc' } }],
+    });
+  }
 
   
   async create(userId: string, slotId: string) {
@@ -29,7 +49,42 @@ export class BookingsService {
 
       return tx.booking.create({
         data: { slotId, userId, status: BookingStatus.CONFIRMED },
-        include: { slot: { include: { venue: true } } },
+        include: WITH_VENUE,
+      });
+    });
+  }
+
+  async cancel(userId: string, bookingId: string, isAdmin = false) {
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: { slot: true },
+      });
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+      if (booking.userId !== userId && !isAdmin) {
+        throw new ForbiddenException('Not your booking');
+      }
+      if (booking.status === BookingStatus.CANCELLED) {
+        throw new BadRequestException('Booking is already cancelled');
+      }
+      if (slotStart(booking.slot) < new Date()) {
+        throw new BadRequestException('Cannot cancel a past booking');
+      }
+
+      await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: BookingStatus.CANCELLED },
+      });
+      await tx.slot.updateMany({
+        where: { id: booking.slotId, status: SlotStatus.BOOKED },
+        data: { status: SlotStatus.AVAILABLE },
+      });
+
+      return tx.booking.findUnique({
+        where: { id: bookingId },
+        include: WITH_VENUE,
       });
     });
   }

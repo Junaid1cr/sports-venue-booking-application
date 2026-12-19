@@ -3,7 +3,6 @@ import * as React from 'react';
 import { Input, type InputProps } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
-/** A password Input with a show/hide eye toggle. */
 const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, ...props }, ref) => {
     const [visible, setVisible] = React.useState(false);

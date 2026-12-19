@@ -22,7 +22,6 @@ import { BookingsModule } from './bookings/bookings.module';
     VenuesModule,
     SlotsModule,
     BookingsModule,
-    // Feature modules (admin) are added in later phases.
   ],
 })
 export class AppModule {}

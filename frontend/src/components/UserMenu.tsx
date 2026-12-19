@@ -10,7 +10,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-/** Avatar button that opens a dropdown with the user's identity and actions. */
 export function UserMenu() {
   const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();

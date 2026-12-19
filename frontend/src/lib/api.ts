@@ -1,7 +1,3 @@
-/**
- * Thin fetch wrapper around the API.
- * Attaches the Bearer token (from localStorage) and normalises errors.
- */
 import type {
   AuthResponse,
   Booking,
@@ -126,8 +122,9 @@ export const slotsApi = {
 
 // ---- Booking endpoints ----
 export const bookingsApi = {
-  create: (slotId: string) =>
-    api.post<Booking>('/bookings', { slotId }, true),
+  create: (slotId: string) => api.post<Booking>('/bookings', { slotId }, true),
+  listMine: () => api.get<Booking[]>('/bookings', true),
+  cancel: (id: string) => api.del<Booking>(`/bookings/${id}`, true),
 };
 
 export interface HealthResponse {

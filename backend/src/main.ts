@@ -7,17 +7,14 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
-  // Everything is served under /api.
   app.setGlobalPrefix('api');
 
-  // CORS: allow the configured web origin(s).
   const origins = (config.get<string>('CORS_ORIGIN') ?? 'http://localhost:5173')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
   app.enableCors({ origin: origins, credentials: true });
 
-  // Validate and strip unknown properties on all DTOs.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

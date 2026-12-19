@@ -1,6 +1,11 @@
-/** Format a YYYY-MM-DD string as e.g. "Fri, 19 Dec". */
+export function slotStartDate(dateIso: string, startTime: string): Date {
+  const [y, m, d] = dateIso.slice(0, 10).split('-').map(Number);
+  const [hh, mm] = startTime.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh, mm));
+}
+
 export function formatDateLabel(date: string): string {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, {
     weekday: 'short',
     day: 'numeric',
@@ -9,7 +14,6 @@ export function formatDateLabel(date: string): string {
   });
 }
 
-/** Format a whole-number price as currency (USD by default). */
 export function formatPrice(amount: number, currency = 'USD'): string {
   return new Intl.NumberFormat(undefined, {
     style: 'currency',

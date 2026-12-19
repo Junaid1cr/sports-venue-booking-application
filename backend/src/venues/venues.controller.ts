@@ -2,7 +2,6 @@ import { Controller, Get, Param, Query } from '@nestjs/common';
 import { QueryVenuesDto } from './dto/query-venues.dto';
 import { VenuesService } from './venues.service';
 
-/** Public venue discovery endpoints — no authentication required. */
 @Controller('venues')
 export class VenuesController {
   constructor(private readonly venues: VenuesService) {}

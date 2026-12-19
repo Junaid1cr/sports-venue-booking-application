@@ -1,4 +1,9 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { BookingStatus, SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { BookingsService } from './bookings.service';
@@ -7,14 +12,18 @@ describe('BookingsService', () => {
   let service: BookingsService;
   let tx: {
     slot: { findUnique: jest.Mock; updateMany: jest.Mock };
-    booking: { create: jest.Mock };
+    booking: { create: jest.Mock; findUnique: jest.Mock; update: jest.Mock };
   };
   let prisma: { $transaction: jest.Mock };
 
   beforeEach(() => {
     tx = {
       slot: { findUnique: jest.fn(), updateMany: jest.fn() },
-      booking: { create: jest.fn() },
+      booking: {
+        create: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+      },
     };
     prisma = {
       // Run the callback with our fake transaction client.
@@ -60,5 +69,77 @@ describe('BookingsService', () => {
       NotFoundException,
     );
     expect(tx.slot.updateMany).not.toHaveBeenCalled();
+  });
+
+  describe('cancel', () => {
+    const future = new Date(Date.UTC(2999, 0, 1));
+    const past = new Date(Date.UTC(2000, 0, 1));
+
+    function booking(overrides = {}) {
+      return {
+        id: 'b1',
+        userId: 'u1',
+        slotId: 's1',
+        status: BookingStatus.CONFIRMED,
+        slot: { id: 's1', date: future, startTime: '10:00' },
+        ...overrides,
+      };
+    }
+
+    beforeEach(() => {
+      tx.booking.update = jest.fn().mockResolvedValue({});
+      tx.booking.findUnique = jest.fn();
+    });
+
+    it('cancels an upcoming booking and frees the slot', async () => {
+      tx.booking.findUnique
+        .mockResolvedValueOnce(booking())
+        .mockResolvedValueOnce({ id: 'b1', status: BookingStatus.CANCELLED });
+      tx.slot.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.cancel('u1', 'b1', false);
+
+      expect(tx.booking.update).toHaveBeenCalledWith({
+        where: { id: 'b1' },
+        data: { status: BookingStatus.CANCELLED },
+      });
+      expect(tx.slot.updateMany).toHaveBeenCalledWith({
+        where: { id: 's1', status: SlotStatus.BOOKED },
+        data: { status: SlotStatus.AVAILABLE },
+      });
+    });
+
+    it('forbids cancelling another user’s booking', async () => {
+      tx.booking.findUnique.mockResolvedValueOnce(booking({ userId: 'other' }));
+      await expect(service.cancel('u1', 'b1', false)).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+    });
+
+    it('lets an admin cancel another user’s booking', async () => {
+      tx.booking.findUnique
+        .mockResolvedValueOnce(booking({ userId: 'other' }))
+        .mockResolvedValueOnce({ id: 'b1' });
+      tx.slot.updateMany.mockResolvedValue({ count: 1 });
+      await expect(service.cancel('admin', 'b1', true)).resolves.toBeDefined();
+    });
+
+    it('rejects cancelling a past booking', async () => {
+      tx.booking.findUnique.mockResolvedValueOnce(
+        booking({ slot: { id: 's1', date: past, startTime: '10:00' } }),
+      );
+      await expect(service.cancel('u1', 'b1', false)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('rejects cancelling an already-cancelled booking', async () => {
+      tx.booking.findUnique.mockResolvedValueOnce(
+        booking({ status: BookingStatus.CANCELLED }),
+      );
+      await expect(service.cancel('u1', 'b1', false)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
   });
 });
