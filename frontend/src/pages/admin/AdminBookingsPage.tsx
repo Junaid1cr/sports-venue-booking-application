@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
 import { adminApi, bookingsApi, type AdminBooking } from '@/lib/api';
 import { formatDateLabel, slotStartDate } from '@/lib/format';
 
@@ -97,6 +97,7 @@ export default function AdminBookingsPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                disabled={cancel.isPending}
                                 onClick={() => setConfirmId(null)}
                               >
                                 Keep
@@ -127,31 +128,9 @@ export default function AdminBookingsPage() {
         </div>
       </Card>
 
-      {totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-4">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Previous
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          >
-            Next
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
+      <div className="mt-4">
+        <Pagination page={page} totalPages={totalPages} onPage={setPage} />
+      </div>
     </div>
   );
 }

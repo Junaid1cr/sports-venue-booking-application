@@ -5,6 +5,7 @@ import { SlotManagerDialog } from '@/components/admin/SlotManagerDialog';
 import { VenueFormDialog } from '@/components/admin/VenueFormDialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
 import { adminApi, venuesApi } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { Venue } from '@/lib/types';
@@ -15,11 +16,13 @@ export default function AdminVenuesPage() {
   const [editing, setEditing] = useState<Venue | null>(null);
   const [slotVenue, setSlotVenue] = useState<Venue | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const venues = useQuery({
-    queryKey: ['admin-venues'],
-    queryFn: () => venuesApi.list({ limit: 50 }),
+    queryKey: ['admin-venues', page],
+    queryFn: () => venuesApi.list({ page, limit: 10 }),
   });
+  const totalPages = venues.data?.totalPages ?? 1;
 
   const del = useMutation({
     mutationFn: (id: string) => adminApi.deleteVenue(id),
@@ -40,7 +43,7 @@ export default function AdminVenuesPage() {
   };
 
   return (
-    <div>
+    <div className="flex min-h-[calc(100vh-10rem)] flex-col">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Venues</h1>
         <Button onClick={openCreate}>
@@ -94,6 +97,7 @@ export default function AdminVenuesPage() {
                             <Button
                               variant="ghost"
                               size="sm"
+                              disabled={del.isPending}
                               onClick={() => setConfirmId(null)}
                             >
                               Keep
@@ -147,6 +151,10 @@ export default function AdminVenuesPage() {
           </table>
         </div>
       </Card>
+
+      <div className="mt-auto pt-6">
+        <Pagination page={page} totalPages={totalPages} onPage={setPage} />
+      </div>
 
       <VenueFormDialog
         open={formOpen}

@@ -83,6 +83,7 @@ function BookingRow({ booking }: { booking: Booking }) {
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={cancel.isPending}
                 onClick={() => setConfirming(false)}
               >
                 Keep
