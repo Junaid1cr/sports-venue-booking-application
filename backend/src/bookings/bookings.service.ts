@@ -55,17 +55,22 @@ export class BookingsService {
   
   async create(userId: string, slotId: string) {
     return this.prisma.$transaction(async (tx) => {
-      const slot = await tx.slot.findUnique({ where: { id: slotId } });
-      if (!slot) {
-        throw new NotFoundException('Slot not found');
-      }
-
+      // Atomic claim: flips AVAILABLE -> BOOKED under a row lock, so concurrent
+      // requests serialise and exactly one wins.
       const claim = await tx.slot.updateMany({
         where: { id: slotId, status: SlotStatus.AVAILABLE },
         data: { status: SlotStatus.BOOKED },
       });
 
       if (claim.count === 0) {
+        // Nothing claimed — pay for a lookup only now, to pick 404 vs 409.
+        const exists = await tx.slot.findUnique({
+          where: { id: slotId },
+          select: { id: true },
+        });
+        if (!exists) {
+          throw new NotFoundException('Slot not found');
+        }
         throw new ConflictException('This slot is no longer available');
       }
 

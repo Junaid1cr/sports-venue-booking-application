@@ -204,14 +204,19 @@ zero rows and are rejected.
 ```ts
 create(userId, slotId):
   TRANSACTION:
-    slot = SELECT slot WHERE id = slotId         // 404 if missing
     claim = UPDATE slot
             SET status = 'BOOKED'
             WHERE id = slotId AND status = 'AVAILABLE'   // atomic claim (row lock)
-    if claim.count == 0:  throw 409 Conflict     // someone else won the race
+    if claim.count == 0:                         // nothing claimed — disambiguate
+        if NOT EXISTS slot(id = slotId):  throw 404 Not Found
+        throw 409 Conflict                       // slot exists but already booked
     booking = INSERT booking(slotId, userId, 'CONFIRMED')
     return booking
 ```
+
+> The claim's `WHERE id=? AND status='AVAILABLE'` is the only statement needed on the
+> happy path (one `UPDATE` + one `INSERT`). The existence lookup runs **only** when the
+> claim matches zero rows, purely to return `404` (missing) vs `409` (already booked).
 
 **Invariant:** at most one `CONFIRMED` booking exists per slot at any time. Exactly one of
 N concurrent requests succeeds; the rest receive `409`.

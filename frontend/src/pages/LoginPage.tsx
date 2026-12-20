@@ -78,8 +78,8 @@ export default function LoginPage() {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Demo: <code>admin@svb.test</code> / <code>user@svb.test</code>{' '}
-              (passwords <code>admin1234</code> / <code>user1234</code>)
+              Admin demo: <code>admin@svb.test</code> /{' '}
+              <code>admin1234</code>. For a user account, sign up below.
             </p>
           </CardContent>
           <CardFooter className="flex-col gap-3">

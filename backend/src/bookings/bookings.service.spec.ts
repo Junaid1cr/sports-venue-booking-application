@@ -63,12 +63,14 @@ describe('BookingsService', () => {
   });
 
   it('rejects with 404 when the slot does not exist', async () => {
+    // Claim matches nothing, then the existence lookup finds no slot.
+    tx.slot.updateMany.mockResolvedValue({ count: 0 });
     tx.slot.findUnique.mockResolvedValue(null);
 
     await expect(service.create('u1', 'missing')).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(tx.slot.updateMany).not.toHaveBeenCalled();
+    expect(tx.booking.create).not.toHaveBeenCalled();
   });
 
   describe('cancel', () => {
