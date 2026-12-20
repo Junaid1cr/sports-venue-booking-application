@@ -4,6 +4,25 @@ export function slotStartDate(dateIso: string, startTime: string): Date {
   return new Date(Date.UTC(y, m - 1, d, hh, mm));
 }
 
+// Slot HH:MM times are IST wall-clock; IST is a fixed UTC+5:30 with no DST.
+const IST_OFFSET_MINUTES = 330;
+
+/** Absolute instant a slot starts, reading its HH:MM as IST. */
+export function slotStartInstant(dateIso: string, startTime: string): Date {
+  const [y, m, d] = dateIso.slice(0, 10).split('-').map(Number);
+  const [hh, mm] = startTime.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh, mm) - IST_OFFSET_MINUTES * 60_000);
+}
+
+/** True once a slot's start time has passed (compared in real time, TZ-agnostic). */
+export function isSlotPast(
+  dateIso: string,
+  startTime: string,
+  now: Date = new Date(),
+): boolean {
+  return slotStartInstant(dateIso, startTime).getTime() <= now.getTime();
+}
+
 export function formatDateLabel(date: string): string {
   const [y, m, d] = date.slice(0, 10).split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(undefined, {

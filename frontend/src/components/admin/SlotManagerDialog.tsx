@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { adminApi, slotsApi } from '@/lib/api';
+import { isSlotPast } from '@/lib/format';
 import type { Venue } from '@/lib/types';
 
 interface Props {
@@ -64,7 +65,10 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
     onSuccess: invalidate,
   });
 
-  const canAdd = /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end);
+  const validTimes =
+    /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end) && end > start;
+  const startInPast = validTimes && isSlotPast(date, start);
+  const canAdd = validTimes && !startInPast;
 
   return (
     <>
@@ -80,6 +84,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
             <Input
               id="s-date"
               type="date"
+              min={todayStr()}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
@@ -116,6 +121,18 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
               Add
             </Button>
           </div>
+
+          {startInPast ? (
+            <p className="text-xs text-destructive">
+              That start time has already passed for the selected date.
+            </p>
+          ) : /^\d{2}:\d{2}$/.test(start) &&
+            /^\d{2}:\d{2}$/.test(end) &&
+            end <= start ? (
+            <p className="text-xs text-destructive">
+              End time must be after the start time.
+            </p>
+          ) : null}
 
           <div className="max-h-60 space-y-2 overflow-y-auto">
             {slots.isLoading ? (

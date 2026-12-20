@@ -3,6 +3,7 @@ import {
   formatPrice,
   formatTime12,
   formatTimeRange,
+  isSlotPast,
   slotStartDate,
 } from './format';
 
@@ -48,5 +49,28 @@ describe('slotStartDate', () => {
     expect(slotStartDate('2026-12-19', '08:00').toISOString()).toBe(
       '2026-12-19T08:00:00.000Z',
     );
+  });
+});
+
+describe('isSlotPast', () => {
+  // 2026-12-20 12:00 IST == 06:30 UTC.
+  const nowIstNoon = new Date('2026-12-20T06:30:00.000Z');
+
+  it('treats an earlier slot today as past', () => {
+    expect(isSlotPast('2026-12-20', '10:00', nowIstNoon)).toBe(true);
+  });
+
+  it('keeps a later slot today', () => {
+    expect(isSlotPast('2026-12-20', '18:00', nowIstNoon)).toBe(false);
+  });
+
+  it('keeps all of a future day', () => {
+    expect(isSlotPast('2026-12-21', '06:00', nowIstNoon)).toBe(false);
+  });
+
+  it('reads the slot time as IST, not UTC', () => {
+    // 05:30 IST == 00:00 UTC. At 06:30 UTC (noon IST) this slot is past;
+    // it would look future if the time were misread as UTC.
+    expect(isSlotPast('2026-12-20', '05:30', nowIstNoon)).toBe(true);
   });
 });

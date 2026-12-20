@@ -5,7 +5,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/ui/button';
 import { ApiError, bookingsApi, slotsApi } from '@/lib/api';
-import { formatDateLabel, formatPrice, formatTimeRange } from '@/lib/format';
+import {
+  formatDateLabel,
+  formatPrice,
+  formatTimeRange,
+  isSlotPast,
+} from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Slot } from '@/lib/types';
 
@@ -44,6 +49,11 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
   useEffect(() => {
     setSelected(null);
   }, [date]);
+
+  // Hide slots whose start time has already passed (today's earlier hours).
+  const visibleSlots = (slots.data ?? []).filter(
+    (slot) => !date || !isSlotPast(date, slot.startTime),
+  );
 
   const booking = useMutation({
     mutationFn: (slot: Slot) => bookingsApi.create(slot.id),
@@ -123,9 +133,9 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
               <div key={i} className="h-9 animate-pulse rounded-md bg-muted" />
             ))}
           </div>
-        ) : slots.data && slots.data.length > 0 ? (
+        ) : visibleSlots.length > 0 ? (
           <div className="grid grid-cols-2 gap-2">
-            {slots.data.map((slot) => {
+            {visibleSlots.map((slot) => {
               const isAvailable = slot.status === 'AVAILABLE';
               const isSelected = selected?.id === slot.id;
               return (
@@ -148,6 +158,10 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
               );
             })}
           </div>
+        ) : (slots.data?.length ?? 0) > 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No more available times today.
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             No slots for this date.

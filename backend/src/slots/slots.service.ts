@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -6,6 +7,9 @@ import {
 import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
+
+// Slot HH:MM times are IST wall-clock; IST is a fixed UTC+5:30 with no DST.
+const IST_OFFSET_MINUTES = 330;
 
 export function parseDateOnly(input: string): Date {
   const [y, m, d] = input.split('-').map(Number);
@@ -16,6 +20,15 @@ function todayUtc(): Date {
   const now = new Date();
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+}
+
+/** Absolute instant a slot starts, reading its HH:MM as IST. */
+function slotStartInstant(date: Date, startTime: string): Date {
+  const [hh, mm] = startTime.split(':').map(Number);
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hh, mm) -
+      IST_OFFSET_MINUTES * 60_000,
   );
 }
 
@@ -59,6 +72,14 @@ export class SlotsService {
   ) {
     await this.venues.findOne(venueId);
     const parsed = parseDateOnly(date);
+
+    const now = new Date();
+    const past = times.find((t) => slotStartInstant(parsed, t.startTime) <= now);
+    if (past) {
+      throw new BadRequestException(
+        `Cannot create a slot in the past (${date} ${past.startTime})`,
+      );
+    }
 
     await this.prisma.slot.createMany({
       data: times.map((t) => ({

@@ -1,4 +1,8 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
@@ -77,12 +81,21 @@ describe('SlotsService', () => {
   });
 
   it('creates slots for a date (skipping duplicates)', async () => {
-    await service.createForDate('v1', '2026-12-25', [
+    await service.createForDate('v1', '2999-12-25', [
       { startTime: '10:00', endTime: '11:00' },
     ]);
     expect(prisma.slot.createMany).toHaveBeenCalledWith(
       expect.objectContaining({ skipDuplicates: true }),
     );
+  });
+
+  it('refuses to create a slot in the past', async () => {
+    await expect(
+      service.createForDate('v1', '2000-01-01', [
+        { startTime: '10:00', endTime: '11:00' },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.slot.createMany).not.toHaveBeenCalled();
   });
 
   it('deletes an available slot', async () => {

@@ -39,11 +39,17 @@ describe('BookingsService', () => {
 
     const result = await service.create('u1', 's1');
 
-    // The claim is the conditional, lock-taking update.
-    expect(tx.slot.updateMany).toHaveBeenCalledWith({
-      where: { id: 's1', status: SlotStatus.AVAILABLE },
-      data: { status: SlotStatus.BOOKED },
-    });
+    // The claim is the conditional, lock-taking update (the where also carries
+    // a dynamic past-time bound, so match it loosely).
+    expect(tx.slot.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 's1',
+          status: SlotStatus.AVAILABLE,
+        }),
+        data: { status: SlotStatus.BOOKED },
+      }),
+    );
     expect(tx.booking.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: { slotId: 's1', userId: 'u1', status: BookingStatus.CONFIRMED },
@@ -69,6 +75,23 @@ describe('BookingsService', () => {
 
     await expect(service.create('u1', 'missing')).rejects.toBeInstanceOf(
       NotFoundException,
+    );
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects with 400 when the slot is still available but already past', async () => {
+    // Claim matches nothing (the past-time bound excluded it); the slot is
+    // present and AVAILABLE, so the reason is a passed start time, not a race.
+    tx.slot.updateMany.mockResolvedValue({ count: 0 });
+    tx.slot.findUnique.mockResolvedValue({
+      id: 's1',
+      status: SlotStatus.AVAILABLE,
+      date: new Date(Date.UTC(2000, 0, 1)),
+      startTime: '10:00',
+    });
+
+    await expect(service.create('u1', 's1')).rejects.toBeInstanceOf(
+      BadRequestException,
     );
     expect(tx.booking.create).not.toHaveBeenCalled();
   });
