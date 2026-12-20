@@ -77,6 +77,22 @@
     background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
     background-size: 22px 22px;
   }
+
+  /* Slow, continuous Ken Burns drift for hero imagery. */
+  .animate-kenburns {
+    animation: kenburns 24s ease-in-out infinite alternate;
+    transform-origin: 50% 40%;
+    will-change: transform;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.16);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

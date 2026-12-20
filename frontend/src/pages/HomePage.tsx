@@ -7,7 +7,13 @@ import {
   Search,
   Zap,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { VenueCard } from '@/components/VenueCard';
 import { Button } from '@/components/ui/button';
@@ -70,7 +76,7 @@ export default function HomePage() {
             aria-hidden="true"
             width={1600}
             height={900}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover animate-kenburns"
           />
           <div
             aria-hidden="true"
@@ -81,7 +87,7 @@ export default function HomePage() {
             className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"
           />
           <div className="relative flex flex-col gap-6 px-6 py-16 text-white [text-shadow:0_1px_14px_rgb(2_6_23/0.5)] sm:px-10 sm:py-20 lg:px-14 lg:py-24">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
+            <Reveal className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-amber-300/90" aria-hidden="true" />
                 {venues.data?.total ?? 4} venues
@@ -94,17 +100,22 @@ export default function HomePage() {
                 <CalendarCheck className="h-4 w-4 text-amber-300/90" aria-hidden="true" />
                 Book in seconds
               </span>
-            </div>
+            </Reveal>
 
-            <h1 className="font-display max-w-3xl text-4xl font-medium leading-[1.06] sm:text-6xl">
-              Book your next game at the{' '}
-              <span className="italic text-amber-200">best local venues</span>
-            </h1>
-            <p className="max-w-xl text-white/85 sm:text-lg">
-              Discover courts and pitches near you, check real-time
-              availability, and reserve a slot in seconds — no app needed.
-            </p>
+            <Reveal delay={120}>
+              <h1 className="font-display max-w-3xl text-4xl font-medium leading-[1.06] sm:text-6xl">
+                Book your next game at the{' '}
+                <span className="italic text-amber-200">best local venues</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={220}>
+              <p className="max-w-xl text-white/85 sm:text-lg">
+                Discover courts and pitches near you, check real-time
+                availability, and reserve a slot in seconds — no app needed.
+              </p>
+            </Reveal>
 
+            <Reveal delay={320}>
             <form
               onSubmit={onSearch}
               className="mt-2 flex w-full max-w-2xl flex-col gap-2 rounded-lg bg-background p-2 text-foreground shadow-2xl [text-shadow:none] sm:flex-row sm:items-center"
@@ -137,6 +148,7 @@ export default function HomePage() {
                 Find venues
               </Button>
             </form>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -161,7 +173,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-4">
+          <Reveal className="grid gap-4">
             {featured && <SportTile sport={featured} large />}
             {rest.length > 0 && (
               <div className="grid gap-4 sm:grid-cols-3">
@@ -170,7 +182,7 @@ export default function HomePage() {
                 ))}
               </div>
             )}
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -183,7 +195,7 @@ export default function HomePage() {
             </h2>
             <p className="text-muted-foreground">Find venues in your city.</p>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <Reveal className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {cities.map((c) => (
               <Link
                 key={c}
@@ -202,7 +214,7 @@ export default function HomePage() {
                 />
               </Link>
             ))}
-          </div>
+          </Reveal>
         </section>
       )}
 
@@ -218,22 +230,72 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {venues.isLoading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <CardSkeleton key={i} />
-            ))}
-          </div>
-        ) : venues.data && venues.data.items.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 duration-500 animate-in fade-in sm:grid-cols-2 lg:grid-cols-3">
-            {venues.data.items.map((venue) => (
-              <VenueCard key={venue.id} venue={venue} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">No venues yet.</p>
-        )}
+        <Reveal>
+          {venues.isLoading ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <CardSkeleton key={i} />
+              ))}
+            </div>
+          ) : venues.data && venues.data.items.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {venues.data.items.map((venue) => (
+                <VenueCard key={venue.id} venue={venue} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">No venues yet.</p>
+          )}
+        </Reveal>
       </section>
+    </div>
+  );
+}
+
+/** Fades + lifts its children into view the first time they're scrolled near. */
+function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={cn(
+        'transition-all duration-700 ease-out motion-reduce:transition-none',
+        shown ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0',
+        className,
+      )}
+    >
+      {children}
     </div>
   );
 }
