@@ -7,11 +7,15 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { Prisma, Role } from '@prisma/client';
+import { Role } from '@prisma/client';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { VenuesService } from '../venues/venues.service';
+import {
+  CreateVenueData,
+  UpdateVenueData,
+  VenuesService,
+} from '../venues/venues.service';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { UpdateVenueDto } from './dto/update-venue.dto';
 
@@ -30,7 +34,7 @@ export class AdminVenuesController {
   @Post()
   create(@Body() dto: CreateVenueDto) {
     const { openTime, closeTime, ...rest } = dto;
-    const data: Prisma.VenueCreateInput = {
+    const data: CreateVenueData = {
       ...rest,
       openTime: hhmmToTime(openTime ?? '06:00'),
       closeTime: hhmmToTime(closeTime ?? '22:00'),
@@ -41,7 +45,7 @@ export class AdminVenuesController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateVenueDto) {
     const { openTime, closeTime, ...rest } = dto;
-    const data: Prisma.VenueUpdateInput = {
+    const data: UpdateVenueData = {
       ...rest,
       ...(openTime !== undefined && { openTime: hhmmToTime(openTime) }),
       ...(closeTime !== undefined && { closeTime: hhmmToTime(closeTime) }),

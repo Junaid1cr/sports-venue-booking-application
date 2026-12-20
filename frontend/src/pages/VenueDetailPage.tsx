@@ -49,9 +49,7 @@ export default function VenueDetailPage() {
 
   if (!venue) return null;
 
-  const amenities = venue.amenities
-    ? venue.amenities.split(',').map((a) => a.trim()).filter(Boolean)
-    : [];
+  const amenities = venue.amenities ?? [];
   const mapQuery = encodeURIComponent(
     `${venue.location}, ${venue.city}, India`,
   );

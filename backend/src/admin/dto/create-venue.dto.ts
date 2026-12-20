@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsInt,
   IsOptional,
   IsString,
@@ -54,7 +56,9 @@ export class CreateVenueDto {
   closeTime?: string;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(300)
-  amenities?: string;
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  amenities?: string[];
 }

@@ -24,7 +24,7 @@ export interface Venue {
   imageUrl?: string | null;
   openTime: string;
   closeTime: string;
-  amenities: string;
+  amenities: string[];
   rating?: number | null;
   ratingCount: number;
   createdAt: string;

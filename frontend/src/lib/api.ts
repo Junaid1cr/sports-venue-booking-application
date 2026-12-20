@@ -114,6 +114,10 @@ export const venuesApi = {
   get: (id: string) => api.get<Venue>(`/venues/${id}`),
 };
 
+export const amenitiesApi = {
+  list: () => api.get<string[]>('/amenities'),
+};
+
 // ---- Slot endpoints ----
 export const slotsApi = {
   availableDates: (venueId: string) =>
@@ -140,7 +144,7 @@ export interface VenueInput {
   imageUrl?: string;
   openTime?: string;
   closeTime?: string;
-  amenities?: string;
+  amenities?: string[];
 }
 
 export interface AdminBooking extends Booking {

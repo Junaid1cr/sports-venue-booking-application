@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { adminApi, ApiError, type VenueInput } from '@/lib/api';
+import { adminApi, amenitiesApi, ApiError, type VenueInput } from '@/lib/api';
+import { toClockInput } from '@/lib/format';
 import type { Venue } from '@/lib/types';
 
 interface Props {
@@ -18,7 +19,10 @@ interface Props {
   venue?: Venue | null;
 }
 
-const empty: VenueInput = {
+// Amenities are picked from the catalog, so the form holds the selected names.
+type VenueForm = Omit<VenueInput, 'amenities'> & { amenities: string[] };
+
+const empty: VenueForm = {
   name: '',
   sport: '',
   city: '',
@@ -28,12 +32,12 @@ const empty: VenueInput = {
   imageUrl: '',
   openTime: '06:00',
   closeTime: '22:00',
-  amenities: '',
+  amenities: [],
 };
 
 export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<VenueInput>(empty);
+  const [form, setForm] = useState<VenueForm>(empty);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,8 +53,8 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
               pricePerSlot: venue.pricePerSlot,
               description: venue.description ?? '',
               imageUrl: venue.imageUrl ?? '',
-              openTime: venue.openTime,
-              closeTime: venue.closeTime,
+              openTime: toClockInput(venue.openTime),
+              closeTime: toClockInput(venue.closeTime),
               amenities: venue.amenities,
             }
           : empty,
@@ -70,10 +74,24 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
       setError(e instanceof ApiError ? e.message : 'Could not save venue'),
   });
 
+  const amenitiesQuery = useQuery({
+    queryKey: ['amenities'],
+    queryFn: amenitiesApi.list,
+  });
+  const catalog = amenitiesQuery.data ?? [];
+
   const set = (k: keyof VenueInput, v: string) =>
     setForm((f) => ({
       ...f,
       [k]: k === 'pricePerSlot' ? Number(v) : v,
+    }));
+
+  const toggleAmenity = (name: string) =>
+    setForm((f) => ({
+      ...f,
+      amenities: f.amenities.includes(name)
+        ? f.amenities.filter((a) => a !== name)
+        : [...f.amenities, name],
     }));
 
   const onSubmit = (e: FormEvent) => {
@@ -170,13 +188,23 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="v-amenities">Amenities (comma-separated)</Label>
-            <Input
-              id="v-amenities"
-              placeholder="Parking, Floodlights, Drinking Water…"
-              value={form.amenities}
-              onChange={(e) => set('amenities', e.target.value)}
-            />
+            <Label>Amenities</Label>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+              {catalog.map((name) => (
+                <label
+                  key={name}
+                  className="flex items-center gap-2 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-input accent-primary"
+                    checked={form.amenities.includes(name)}
+                    onChange={() => toggleAmenity(name)}
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="v-image">Image URL</Label>

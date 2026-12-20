@@ -75,7 +75,7 @@ const VENUES = VENUE_DATA.map((v, i) => ({
   // Recurring daily hours, stored as MySQL TIME (1970 date part is ignored).
   openTime: new Date('1970-01-01T06:00:00.000Z'),
   closeTime: new Date('1970-01-01T22:00:00.000Z'),
-  amenities: AMENITIES[v.sport] ?? 'Parking,Drinking Water',
+  amenities: (AMENITIES[v.sport] ?? 'Parking,Drinking Water').split(','),
   rating: Math.round((4.1 + ((i * 7) % 8) / 10) * 10) / 10,
   ratingCount: 12 + ((i * 13) % 80),
 }));
@@ -144,7 +144,19 @@ async function main() {
   console.log(`  • user:  ${demoUser.email}`);
 
   for (const v of VENUES) {
-    const venue = await prisma.venue.create({ data: v });
+    const { amenities, ...venueData } = v;
+    const venue = await prisma.venue.create({
+      data: {
+        ...venueData,
+        amenities: {
+          create: amenities.map((name) => ({
+            amenity: {
+              connectOrCreate: { where: { name }, create: { name } },
+            },
+          })),
+        },
+      },
+    });
 
     const slots: {
       venueId: string;

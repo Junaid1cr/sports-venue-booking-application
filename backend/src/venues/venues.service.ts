@@ -1,7 +1,37 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueryVenuesDto } from './dto/query-venues.dto';
+
+const VENUE_INCLUDE = {
+  amenities: { include: { amenity: true } },
+} satisfies Prisma.VenueInclude;
+
+type VenueWithAmenities = Prisma.VenueGetPayload<{ include: typeof VENUE_INCLUDE }>;
+
+// Flatten the join rows into a plain string[] for the API.
+function toApi(venue: VenueWithAmenities) {
+  const { amenities, ...rest } = venue;
+  return { ...rest, amenities: amenities.map((va) => va.amenity.name) };
+}
+
+type VenueBase = {
+  name: string;
+  sport: string;
+  city: string;
+  location: string;
+  pricePerSlot: number;
+  description?: string | null;
+  imageUrl?: string | null;
+  openTime: Date;
+  closeTime: Date;
+};
+export type CreateVenueData = VenueBase & { amenities?: string[] };
+export type UpdateVenueData = Partial<VenueBase> & { amenities?: string[] };
 
 @Injectable()
 export class VenuesService {
@@ -20,6 +50,7 @@ export class VenuesService {
     const [items, total] = await Promise.all([
       this.prisma.venue.findMany({
         where,
+        include: VENUE_INCLUDE,
         orderBy: { name: 'asc' },
         skip: (page - 1) * limit,
         take: limit,
@@ -28,7 +59,7 @@ export class VenuesService {
     ]);
 
     return {
-      items,
+      items: items.map(toApi),
       total,
       page,
       limit,
@@ -47,20 +78,59 @@ export class VenuesService {
   }
 
   async findOne(id: string) {
-    const venue = await this.prisma.venue.findUnique({ where: { id } });
+    const venue = await this.prisma.venue.findUnique({
+      where: { id },
+      include: VENUE_INCLUDE,
+    });
     if (!venue) {
       throw new NotFoundException('Venue not found');
     }
-    return venue;
+    return toApi(venue);
   }
 
-  create(data: Prisma.VenueCreateInput) {
-    return this.prisma.venue.create({ data });
+  // Resolve amenity names to connect-writes, rejecting any not in the catalog.
+  private async amenityConnect(names: string[]) {
+    const wanted = [...new Set(names.map((n) => n.trim()).filter(Boolean))];
+    if (wanted.length === 0) return undefined;
+    const found = await this.prisma.amenity.findMany({
+      where: { name: { in: wanted } },
+      select: { id: true, name: true },
+    });
+    const known = new Set(found.map((a) => a.name));
+    const unknown = wanted.filter((n) => !known.has(n));
+    if (unknown.length) {
+      throw new BadRequestException(`Unknown amenities: ${unknown.join(', ')}`);
+    }
+    return { create: found.map((a) => ({ amenity: { connect: { id: a.id } } })) };
   }
 
-  async update(id: string, data: Prisma.VenueUpdateInput) {
+  async create(data: CreateVenueData) {
+    const { amenities, ...rest } = data;
+    const amenityWrite = amenities ? await this.amenityConnect(amenities) : undefined;
+    const venue = await this.prisma.venue.create({
+      data: { ...rest, ...(amenityWrite ? { amenities: amenityWrite } : {}) },
+      include: VENUE_INCLUDE,
+    });
+    return toApi(venue);
+  }
+
+  async update(id: string, data: UpdateVenueData) {
     await this.findOne(id);
-    return this.prisma.venue.update({ where: { id }, data });
+    const { amenities, ...rest } = data;
+    const amenityWrite =
+      amenities !== undefined ? await this.amenityConnect(amenities) : undefined;
+    const venue = await this.prisma.venue.update({
+      where: { id },
+      data: {
+        ...rest,
+        // Replace the whole set when amenities are provided ([] clears them).
+        ...(amenities !== undefined
+          ? { amenities: { deleteMany: {}, ...(amenityWrite ?? {}) } }
+          : {}),
+      },
+      include: VENUE_INCLUDE,
+    });
+    return toApi(venue);
   }
 
   async remove(id: string) {

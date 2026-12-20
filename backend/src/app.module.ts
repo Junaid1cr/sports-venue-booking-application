@@ -5,6 +5,7 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { VenuesModule } from './venues/venues.module';
+import { AmenitiesModule } from './amenities/amenities.module';
 import { SlotsModule } from './slots/slots.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { AdminModule } from './admin/admin.module';
@@ -21,6 +22,7 @@ import { AdminModule } from './admin/admin.module';
     UsersModule,
     AuthModule,
     VenuesModule,
+    AmenitiesModule,
     SlotsModule,
     BookingsModule,
     AdminModule,

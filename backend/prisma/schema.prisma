@@ -46,16 +46,33 @@ model Venue {
   imageUrl     String?  @db.VarChar(500)
   openTime     DateTime @db.Time // time-of-day only (no date)
   closeTime    DateTime @db.Time // time-of-day only (no date)
-  amenities    String   @default("") @db.VarChar(500)
   rating       Float?
   ratingCount  Int      @default(0)
   slots        Slot[]
+  amenities    VenueAmenity[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([sport])
   @@index([city])
   @@index([location])
+}
+
+model Amenity {
+  id     String         @id @default(cuid())
+  name   String         @unique @db.VarChar(80)
+  venues VenueAmenity[]
+}
+
+// Join table: which amenities a venue offers (many-to-many).
+model VenueAmenity {
+  venue     Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  venueId   String
+  amenity   Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+  amenityId String
+
+  @@id([venueId, amenityId])
+  @@index([amenityId])
 }
 
 model Slot {

@@ -50,6 +50,14 @@ export function formatClockTime(iso: string): string {
   return hm12(d.getUTCHours(), d.getUTCMinutes());
 }
 
+/** A @db.Time ISO instant → "HH:mm" for a <input type="time">. */
+export function toClockInput(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(
+    d.getUTCMinutes(),
+  ).padStart(2, '0')}`;
+}
+
 function hm12(h: number, m: number): string {
   const period = h < 12 ? 'AM' : 'PM';
   const h12 = h % 12 === 0 ? 12 : h % 12;

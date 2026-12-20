@@ -13,6 +13,7 @@ describe('VenuesService', () => {
       update: jest.Mock;
       delete: jest.Mock;
     };
+    amenity: { findMany: jest.Mock };
   };
 
   beforeEach(() => {
@@ -25,6 +26,7 @@ describe('VenuesService', () => {
         update: jest.fn(),
         delete: jest.fn(),
       },
+      amenity: { findMany: jest.fn().mockResolvedValue([]) },
     };
     service = new VenuesService(prisma as unknown as PrismaService);
   });
@@ -52,7 +54,7 @@ describe('VenuesService', () => {
   });
 
   it('applies pagination with skip/take and returns metadata', async () => {
-    prisma.venue.findMany.mockResolvedValue([{ id: 'v1' }]);
+    prisma.venue.findMany.mockResolvedValue([{ id: 'v1', amenities: [] }]);
     prisma.venue.count.mockResolvedValue(25);
 
     const result = await service.findAll({ page: 3, limit: 10 });
@@ -61,7 +63,7 @@ describe('VenuesService', () => {
       expect.objectContaining({ skip: 20, take: 10 }),
     );
     expect(result).toEqual({
-      items: [{ id: 'v1' }],
+      items: [{ id: 'v1', amenities: [] }],
       total: 25,
       page: 3,
       limit: 10,
@@ -98,26 +100,74 @@ describe('VenuesService', () => {
   });
 
   it('creates a venue', async () => {
-    prisma.venue.create.mockResolvedValue({ id: 'v1' });
+    prisma.venue.create.mockResolvedValue({ id: 'v1', amenities: [] });
     const data = {
       name: 'A',
       sport: 'B',
       city: 'C',
       location: 'D',
       pricePerSlot: 10,
+      openTime: new Date('1970-01-01T06:00:00.000Z'),
+      closeTime: new Date('1970-01-01T22:00:00.000Z'),
     };
     await service.create(data);
-    expect(prisma.venue.create).toHaveBeenCalledWith({ data });
+    expect(prisma.venue.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ name: 'A' }) }),
+    );
+  });
+
+  it('links known amenities on create (connect by id)', async () => {
+    prisma.amenity.findMany.mockResolvedValue([
+      { id: 'amn_parking', name: 'Parking' },
+    ]);
+    prisma.venue.create.mockResolvedValue({ id: 'v1', amenities: [] });
+    await service.create({
+      name: 'A',
+      sport: 'B',
+      city: 'C',
+      location: 'D',
+      pricePerSlot: 10,
+      openTime: new Date('1970-01-01T06:00:00.000Z'),
+      closeTime: new Date('1970-01-01T22:00:00.000Z'),
+      amenities: ['Parking'],
+    });
+    const arg = prisma.venue.create.mock.calls[0][0];
+    expect(arg.data.amenities.create[0].amenity.connect).toEqual({
+      id: 'amn_parking',
+    });
+  });
+
+  it('rejects an amenity not in the catalog', async () => {
+    prisma.amenity.findMany.mockResolvedValue([]); // nothing matches
+    await expect(
+      service.create({
+        name: 'A',
+        sport: 'B',
+        city: 'C',
+        location: 'D',
+        pricePerSlot: 10,
+        openTime: new Date('1970-01-01T06:00:00.000Z'),
+        closeTime: new Date('1970-01-01T22:00:00.000Z'),
+        amenities: ['Teleporter'],
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(prisma.venue.create).not.toHaveBeenCalled();
   });
 
   it('updates an existing venue', async () => {
-    prisma.venue.findUnique.mockResolvedValue({ id: 'v1' });
-    prisma.venue.update.mockResolvedValue({ id: 'v1', pricePerSlot: 45 });
-    await service.update('v1', { pricePerSlot: 45 });
-    expect(prisma.venue.update).toHaveBeenCalledWith({
-      where: { id: 'v1' },
-      data: { pricePerSlot: 45 },
+    prisma.venue.findUnique.mockResolvedValue({ id: 'v1', amenities: [] });
+    prisma.venue.update.mockResolvedValue({
+      id: 'v1',
+      pricePerSlot: 45,
+      amenities: [],
     });
+    await service.update('v1', { pricePerSlot: 45 });
+    expect(prisma.venue.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'v1' },
+        data: expect.objectContaining({ pricePerSlot: 45 }),
+      }),
+    );
   });
 
   it('refuses to update a missing venue', async () => {
@@ -129,7 +179,7 @@ describe('VenuesService', () => {
   });
 
   it('removes a venue', async () => {
-    prisma.venue.findUnique.mockResolvedValue({ id: 'v1' });
+    prisma.venue.findUnique.mockResolvedValue({ id: 'v1', amenities: [] });
     prisma.venue.delete.mockResolvedValue({ id: 'v1' });
     await expect(service.remove('v1')).resolves.toEqual({ id: 'v1' });
   });

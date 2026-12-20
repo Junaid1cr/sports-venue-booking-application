@@ -15,7 +15,7 @@ const venue: Venue = {
   imageUrl: null,
   openTime: '06:00',
   closeTime: '22:00',
-  amenities: 'Parking,Floodlights',
+  amenities: ['Parking', 'Floodlights'],
   rating: 4.5,
   ratingCount: 64,
   createdAt: '2026-01-01T00:00:00.000Z',
