@@ -58,6 +58,7 @@ slot → 1 success, 9 conflicts.
 │   ├── src/            # auth, users, venues, slots, bookings, admin, health
 │   └── prisma/         # schema, migrations, seed
 ├── frontend/           # React + Vite app (pages, components, lib)
+├── docs/               # HLD + LLD design docs (diagrams, schema, API)
 ├── docker/             # MySQL init scripts
 ├── docker-compose.yml  # mysql + backend + frontend
 └── .env.example        # copy to .env
@@ -167,9 +168,9 @@ See [`.env.example`](./.env.example). Key values:
 - **Frontend → Vercel:** build `npm run build -w frontend`, output `frontend/dist`; set
   `VITE_API_URL` to the deployed API URL.
 
-## Design
+## Design & architecture docs
 
-Navy/slate theme with a Fraunces serif display face over Inter body text, ₹ (INR)
-pricing, and an editorial venue page (full-width hero, numbered sections, embedded map).
-Components follow the shadcn/ui pattern (Radix primitives + Tailwind), tuned via CSS
-variables in `frontend/src/index.css`.
+- [`docs/HLD.md`](./docs/HLD.md) — High-Level Design: scope (in/out), functional &
+  non-functional requirements, assumptions, architecture + deployment diagrams, future scope.
+- [`docs/LLD.md`](./docs/LLD.md) — Low-Level Design: ER diagram, full API spec,
+  the race-safe booking algorithm, and sequence diagrams.
