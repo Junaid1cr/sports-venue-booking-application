@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | High-Level Design |
 | **System** | Sports Venue Booking Platform |
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Status** | Implemented |
 | **Related** | [LLD.md](./LLD.md) · [README.md](../README.md) |
 
@@ -98,7 +98,7 @@ API, and a **MySQL** database, with each tier deployed independently.
 - **Ratings** (`rating`, `ratingCount`) are seeded demo values; there is no review write path.
 - **Admin accounts** are provisioned by seeding/DB promotion, not self-service.
 - **Pricing** is a whole-number INR amount per slot (`pricePerSlot`), no taxes/fees.
-- **Time handling**: slot dates are stored as `DATE`, times as `"HH:mm"` strings; comparisons use UTC.
+- **Time handling**: slot `startTime`/`endTime` are stored as absolute `DATETIME` instants (UTC), rendered in IST; venue `openTime`/`closeTime` are recurring `TIME` values. Amenities are a normalized catalogue (`Amenity` + `VenueAmenity`), not a CSV string.
 - A single API instance is assumed; the booking guarantee relies on the database row lock, which also holds for horizontal scaling.
 
 ---

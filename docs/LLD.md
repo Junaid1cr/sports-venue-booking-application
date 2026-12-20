@@ -4,7 +4,7 @@
 |---|---|
 | **Document** | Low-Level Design |
 | **System** | Sports Venue Booking Platform |
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Status** | Implemented |
 | **Related** | [HLD.md](./HLD.md) · [README.md](../README.md) |
 
@@ -18,6 +18,7 @@ NestJS modules, each with a controller (HTTP), a service (business logic), and D
 |--------|----------------|
 | `AuthModule` | Register, login, `me`; issues/verifies JWTs; password hashing. |
 | `VenuesModule` | Public venue listing (filters + pagination), filter options, detail. |
+| `AmenitiesModule` | Public read of the amenity catalogue (controlled vocabulary). |
 | `SlotsModule` | Public read of a venue's available dates and per-date slots. |
 | `BookingsModule` | Authenticated booking create/list/cancel (race-safe). |
 | `AdminModule` | Admin venue CRUD, slot create/delete, all-bookings view. |
@@ -38,6 +39,8 @@ erDiagram
   USER ||--o{ BOOKING : places
   VENUE ||--o{ SLOT : has
   SLOT ||--o{ BOOKING : "reserved by"
+  VENUE ||--o{ VENUEAMENITY : offers
+  AMENITY ||--o{ VENUEAMENITY : "listed by"
 
   USER {
     string   id PK
@@ -57,18 +60,24 @@ erDiagram
     int     pricePerSlot
     string  description
     string  imageUrl
-    string  openTime
-    string  closeTime
-    string  amenities
+    time    openTime
+    time    closeTime
     float   rating
     int     ratingCount
+  }
+  AMENITY {
+    string id PK
+    string name UK
+  }
+  VENUEAMENITY {
+    string venueId FK
+    string amenityId FK
   }
   SLOT {
     string     id PK
     string     venueId FK
-    date       date
-    string     startTime
-    string     endTime
+    datetime   startTime
+    datetime   endTime
     SlotStatus status
   }
   BOOKING {
@@ -93,21 +102,29 @@ erDiagram
 **User** — `id` PK (cuid); `email` **unique**; `passwordHash` (bcrypt); `role` default `USER`.
 
 **Venue** — `id` PK; `pricePerSlot` integer (INR); `description` TEXT, `imageUrl` nullable;
-`openTime`/`closeTime` as `"HH:mm"`; `amenities` comma-separated string; `rating` nullable,
-`ratingCount` default 0.
+`openTime`/`closeTime` as MySQL **`TIME`** (recurring time-of-day, no date); `rating`
+nullable, `ratingCount` default 0. String columns carry explicit `VARCHAR` length limits.
 Indexes: `@@index([sport])`, `@@index([city])`, `@@index([location])`.
 
-**Slot** — `id` PK; `venueId` FK → Venue (**ON DELETE CASCADE**); `date` as `DATE`;
-`startTime`/`endTime` `"HH:mm"`; `status` default `AVAILABLE`.
-**Unique:** `@@unique([venueId, date, startTime])` — a venue cannot have two slots at the
-same date + start time. Index: `@@index([venueId, date])`.
+**Amenity** — `id` PK; `name` **unique**. A canonical catalogue of amenities (controlled
+vocabulary) so filtering and display use consistent names.
+
+**VenueAmenity** — join table for the venue↔amenity **many-to-many**. Composite PK
+`@@id([venueId, amenityId])`; both FKs **ON DELETE CASCADE**; index `@@index([amenityId])`.
+
+**Slot** — `id` PK; `venueId` FK → Venue (**ON DELETE CASCADE**); `startTime`/`endTime`
+as **`DATETIME`** — absolute UTC instants (rendered in IST), so a slot carries its date and
+time together; `status` default `AVAILABLE`.
+**Unique:** `@@unique([venueId, startTime])` — a venue cannot have two slots starting at the
+same instant. Index: `@@index([venueId, startTime])`.
 
 **Booking** — `id` PK; `slotId` FK → Slot (**CASCADE**); `userId` FK → User (**CASCADE**);
 `status` default `CONFIRMED`. Indexes: `@@index([userId])`, `@@index([slotId])`.
 
 > **Integrity notes:** the slot's `status` column is the single source of truth for
-> availability; the unique constraint on `(venueId, date, startTime)` prevents duplicate
-> slots; cascade deletes keep the graph consistent when a venue or slot is removed.
+> availability; the unique constraint on `(venueId, startTime)` prevents duplicate slots;
+> `Amenity.name` is unique so the catalogue has no near-duplicates; cascade deletes keep the
+> graph consistent when a venue, slot, or amenity is removed.
 
 ---
 
@@ -128,12 +145,18 @@ Base URL: `/api`. Auth via `Authorization: Bearer <jwt>`. All list endpoints pag
 | GET | `/venues` | `q, sport, city, page, limit` | `{ items, total, page, limit, totalPages }` |
 | GET | `/venues/filters` | — | `{ sports[], cities[], locations[] }` |
 | GET | `/venues/:id` | — | `Venue` (404 if missing) |
+| GET | `/amenities` | — | `string[]` — the amenity catalogue (controlled vocabulary) |
+
+A `Venue` carries `amenities` as a `string[]` of names, and `openTime`/`closeTime` as ISO
+time-of-day instants (formatted to IST for display).
 
 ### 3.3 Slots (public) — `/venues/:venueId/slots`
 | Method | Path | Query | Response |
 |--------|------|-------|----------|
-| GET | `/venues/:venueId/slots/dates` | — | `string[]` (dates with availability) |
-| GET | `/venues/:venueId/slots` | `date` | `Slot[]` for that date |
+| GET | `/venues/:venueId/slots/dates` | — | `string[]` (IST days with availability) |
+| GET | `/venues/:venueId/slots` | `date` | `Slot[]` for that IST day |
+
+Slot `startTime`/`endTime` are ISO instants; the `date` query selects an IST calendar day.
 
 ### 3.4 Bookings (authenticated) — `/bookings`
 | Method | Path | Auth | Body → Response |
@@ -148,8 +171,11 @@ Base URL: `/api`. Auth via `Authorization: Bearer <jwt>`. All list endpoints pag
 | POST | `/admin/venues` | `CreateVenueDto` → `Venue` |
 | PATCH | `/admin/venues/:id` | `UpdateVenueDto` → `Venue` |
 | DELETE | `/admin/venues/:id` | → `{ ok }` (cascades slots/bookings) |
-| POST | `/admin/venues/:venueId/slots` | `{date, slots:[{startTime,endTime}]}` → created slots |
+| POST | `/admin/venues/:venueId/slots` | `{date, slots:[{startTime,endTime}]}` (HH:mm, IST) → created slots |
 | DELETE | `/admin/slots/:id` | → deletes slot (blocked if booked) |
+
+`CreateVenueDto`/`UpdateVenueDto` take `amenities` as a `string[]`; names must exist in the
+catalogue (unknown → **400**). Slot creation rejects past, overlapping, or `end ≤ start` times.
 | GET | `/admin/bookings` | `page, limit` → `{ items, total, page, limit, totalPages }` |
 
 ### 3.6 Health — `/`
@@ -203,20 +229,27 @@ zero rows and are rejected.
 
 ```ts
 create(userId, slotId):
+  now = currentInstant
   TRANSACTION:
     claim = UPDATE slot
             SET status = 'BOOKED'
-            WHERE id = slotId AND status = 'AVAILABLE'   // atomic claim (row lock)
+            WHERE id = slotId
+              AND status = 'AVAILABLE'
+              AND startTime > now                // atomic claim (row lock), not past
     if claim.count == 0:                         // nothing claimed — disambiguate
-        if NOT EXISTS slot(id = slotId):  throw 404 Not Found
+        slot = SELECT id, status, startTime WHERE id = slotId
+        if slot IS NULL:                         throw 404 Not Found
+        if slot.status = 'AVAILABLE' AND slot.startTime <= now:
+            throw 400 Bad Request                // slot has already started
         throw 409 Conflict                       // slot exists but already booked
     booking = INSERT booking(slotId, userId, 'CONFIRMED')
     return booking
 ```
 
-> The claim's `WHERE id=? AND status='AVAILABLE'` is the only statement needed on the
-> happy path (one `UPDATE` + one `INSERT`). The existence lookup runs **only** when the
-> claim matches zero rows, purely to return `404` (missing) vs `409` (already booked).
+> Because `startTime` is an absolute `DATETIME`, the past-time check is a plain
+> `startTime > now` bound on the claim — no timezone math. The claim is the only statement
+> on the happy path (one `UPDATE` + one `INSERT`); the lookup runs **only** when the claim
+> matches zero rows, to pick `404` (missing) vs `400` (already started) vs `409` (booked).
 
 **Invariant:** at most one `CONFIRMED` booking exists per slot at any time. Exactly one of
 N concurrent requests succeeds; the rest receive `409`.
@@ -286,7 +319,7 @@ sequenceDiagram
   API-->>FE: available dates
   U->>FE: pick a date
   FE->>API: GET /venues/:id/slots?date=YYYY-MM-DD
-  API->>DB: SELECT slots WHERE venueId,date
+  API->>DB: SELECT slots WHERE venueId, startTime in IST day
   API-->>FE: slots[] (AVAILABLE / BOOKED)
 ```
 
@@ -303,7 +336,7 @@ sequenceDiagram
     A->>API: POST /bookings { slotId }
     B->>API: POST /bookings { slotId }
   end
-  API->>DB: BEGIN (A) · UPDATE slot SET BOOKED WHERE id=? AND status=AVAILABLE
+  API->>DB: BEGIN (A) · UPDATE slot SET BOOKED WHERE id=? AND status=AVAILABLE AND startTime>now
   DB-->>API: A: 1 row updated (lock held)
   API->>DB: BEGIN (B) · same UPDATE  (waits for A's lock)
   API->>DB: A: INSERT booking · COMMIT
@@ -351,7 +384,7 @@ sequenceDiagram
   API-->>FE: venue
   Ad->>FE: open slot manager, add interval
   FE->>API: POST /admin/venues/:id/slots { date, slots[] }
-  API->>DB: INSERT slots (unique venueId+date+startTime)
+  API->>DB: INSERT slots (unique venueId+startTime)
   API-->>FE: created slots
 ```
 
