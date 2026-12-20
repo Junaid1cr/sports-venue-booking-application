@@ -41,7 +41,7 @@ model Venue {
   sport        String   @db.VarChar(60)
   city         String   @db.VarChar(80)
   location     String   @db.VarChar(120)
-  pricePerSlot Int // price in minor units or whole currency; kept integer for simplicityy
+  pricePerSlot Int // price in minor units or whole currency; kept integer for simplicity
   description  String?  @db.Text
   imageUrl     String?  @db.VarChar(500)
   openTime     DateTime @db.Time // time-of-day only (no date)

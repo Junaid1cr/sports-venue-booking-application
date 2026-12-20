@@ -46,4 +46,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
+// buttonVariants is a styling helper shared with other components (shadcn/ui pattern).
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants };

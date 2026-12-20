@@ -17,7 +17,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 
-
+# Run everything as the image's built-in unprivileged "node" user (uid 1000).
 RUN chown node:node /app
 USER node
 

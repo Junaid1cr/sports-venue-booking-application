@@ -136,8 +136,8 @@ Registration always creates a regular `USER`; the admin is seeded.
 ## Testing
 
 ```bash
-npm test -w backend    # 33 Jest unit tests
-npm test -w frontend   # 16 Vitest + React Testing Library tests
+npm test -w backend    # 40 Jest unit tests
+npm test -w frontend   # 23 Vitest + React Testing Library tests
 npm test               # both
 ```
 
