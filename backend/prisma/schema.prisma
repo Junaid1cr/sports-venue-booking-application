@@ -1,5 +1,3 @@
-// Prisma schema — Sports Venue Booking (MySQL)
-// Docs: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client-js"
