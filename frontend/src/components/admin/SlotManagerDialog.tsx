@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { adminApi, slotsApi } from '@/lib/api';
+import { ApiError, adminApi, slotsApi } from '@/lib/api';
 import { isSlotPast } from '@/lib/format';
 import type { Venue } from '@/lib/types';
 
@@ -131,6 +131,12 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
             end <= start ? (
             <p className="text-xs text-destructive">
               End time must be after the start time.
+            </p>
+          ) : add.isError ? (
+            <p className="text-xs text-destructive">
+              {add.error instanceof ApiError
+                ? add.error.message
+                : 'Could not add the slot.'}
             </p>
           ) : null}
 

@@ -32,6 +32,22 @@ function slotStartInstant(date: Date, startTime: string): Date {
   );
 }
 
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+/** Two [start, end) ranges overlap when each begins before the other ends. */
+function overlaps(
+  a: { startTime: string; endTime: string },
+  b: { startTime: string; endTime: string },
+): boolean {
+  return (
+    toMinutes(a.startTime) < toMinutes(b.endTime) &&
+    toMinutes(b.startTime) < toMinutes(a.endTime)
+  );
+}
+
 @Injectable()
 export class SlotsService {
   constructor(
@@ -72,13 +88,46 @@ export class SlotsService {
   ) {
     await this.venues.findOne(venueId);
     const parsed = parseDateOnly(date);
-
     const now = new Date();
-    const past = times.find((t) => slotStartInstant(parsed, t.startTime) <= now);
-    if (past) {
-      throw new BadRequestException(
-        `Cannot create a slot in the past (${date} ${past.startTime})`,
-      );
+
+    // Validate each slot: end after start, and not already in the past (IST).
+    for (const t of times) {
+      if (toMinutes(t.endTime) <= toMinutes(t.startTime)) {
+        throw new BadRequestException(
+          `End time must be after start time (${t.startTime}–${t.endTime})`,
+        );
+      }
+      if (slotStartInstant(parsed, t.startTime) <= now) {
+        throw new BadRequestException(
+          `Cannot create a slot in the past (${date} ${t.startTime})`,
+        );
+      }
+    }
+
+    // Reject overlaps within the submitted batch.
+    const sorted = [...times].sort(
+      (a, b) => toMinutes(a.startTime) - toMinutes(b.startTime),
+    );
+    for (let i = 1; i < sorted.length; i++) {
+      if (overlaps(sorted[i - 1], sorted[i])) {
+        throw new BadRequestException(
+          `Slots overlap: ${sorted[i - 1].startTime}–${sorted[i - 1].endTime} and ${sorted[i].startTime}–${sorted[i].endTime}`,
+        );
+      }
+    }
+
+    // Reject overlaps with slots that already exist on this date.
+    const existing = await this.prisma.slot.findMany({
+      where: { venueId, date: parsed },
+      select: { startTime: true, endTime: true },
+    });
+    for (const t of times) {
+      const clash = existing.find((e) => overlaps(t, e));
+      if (clash) {
+        throw new BadRequestException(
+          `Slot ${t.startTime}–${t.endTime} overlaps an existing slot (${clash.startTime}–${clash.endTime})`,
+        );
+      }
     }
 
     await this.prisma.slot.createMany({

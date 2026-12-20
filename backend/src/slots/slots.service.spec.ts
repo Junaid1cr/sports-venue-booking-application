@@ -98,6 +98,37 @@ describe('SlotsService', () => {
     expect(prisma.slot.createMany).not.toHaveBeenCalled();
   });
 
+  it('refuses a slot whose end is not after its start', async () => {
+    await expect(
+      service.createForDate('v1', '2999-12-25', [
+        { startTime: '11:00', endTime: '10:00' },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.slot.createMany).not.toHaveBeenCalled();
+  });
+
+  it('refuses a slot that overlaps an existing one', async () => {
+    prisma.slot.findMany.mockResolvedValue([
+      { startTime: '09:00', endTime: '10:00' },
+    ]);
+    await expect(
+      service.createForDate('v1', '2999-12-25', [
+        { startTime: '09:30', endTime: '10:30' },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.slot.createMany).not.toHaveBeenCalled();
+  });
+
+  it('refuses a batch whose slots overlap each other', async () => {
+    await expect(
+      service.createForDate('v1', '2999-12-25', [
+        { startTime: '09:00', endTime: '10:00' },
+        { startTime: '09:30', endTime: '10:30' },
+      ]),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.slot.createMany).not.toHaveBeenCalled();
+  });
+
   it('deletes an available slot', async () => {
     prisma.slot.findUnique.mockResolvedValue({
       id: 's1',
