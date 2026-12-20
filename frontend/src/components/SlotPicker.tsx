@@ -9,7 +9,7 @@ import {
   formatDateLabel,
   formatPrice,
   formatTimeRange,
-  isSlotPast,
+  isPast,
 } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Slot } from '@/lib/types';
@@ -52,7 +52,7 @@ export function SlotPicker({ venueId, pricePerSlot }: SlotPickerProps) {
 
   // Hide slots whose start time has already passed (today's earlier hours).
   const visibleSlots = (slots.data ?? []).filter(
-    (slot) => !date || !isSlotPast(date, slot.startTime),
+    (slot) => !isPast(slot.startTime),
   );
 
   const booking = useMutation({

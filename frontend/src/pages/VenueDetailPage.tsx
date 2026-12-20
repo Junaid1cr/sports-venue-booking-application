@@ -13,7 +13,7 @@ import { SlotPicker } from '@/components/SlotPicker';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiError, venuesApi } from '@/lib/api';
-import { formatPrice, formatTime12 } from '@/lib/format';
+import { formatClockTime, formatPrice } from '@/lib/format';
 
 export default function VenueDetailPage() {
   const { id = '' } = useParams();
@@ -185,7 +185,8 @@ export default function VenueDetailPage() {
               <Clock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <span className="text-muted-foreground">Open</span>
               <span className="font-medium">
-                {formatTime12(venue.openTime)} – {formatTime12(venue.closeTime)}
+                {formatClockTime(venue.openTime)} –{' '}
+                {formatClockTime(venue.closeTime)}
               </span>
             </div>
 

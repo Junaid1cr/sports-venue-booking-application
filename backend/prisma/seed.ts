@@ -72,8 +72,9 @@ const AMENITIES: Record<string, string> = {
 const VENUES = VENUE_DATA.map((v, i) => ({
   ...v,
   imageUrl: IMG[v.sport],
-  openTime: '06:00',
-  closeTime: '22:00',
+  // Recurring daily hours, stored as MySQL TIME (1970 date part is ignored).
+  openTime: new Date('1970-01-01T06:00:00.000Z'),
+  closeTime: new Date('1970-01-01T22:00:00.000Z'),
   amenities: AMENITIES[v.sport] ?? 'Parking,Drinking Water',
   rating: Math.round((4.1 + ((i * 7) % 8) / 10) * 10) / 10,
   ratingCount: 12 + ((i * 13) % 80),
@@ -92,6 +93,15 @@ const DAYS_AHEAD = 7;
 
 function dateOnly(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
+// Build the absolute instant for a calendar day (YYYY-MM-DD) + "HH:mm", read as
+// IST (fixed UTC+5:30, no DST).
+const IST_OFFSET_MINUTES = 330;
+function istInstant(dateYmd: string, hhmm: string): Date {
+  const [y, m, d] = dateYmd.split('-').map(Number);
+  const [hh, mm] = hhmm.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh, mm) - IST_OFFSET_MINUTES * 60_000);
 }
 
 async function main() {
@@ -138,9 +148,8 @@ async function main() {
 
     const slots: {
       venueId: string;
-      date: Date;
-      startTime: string;
-      endTime: string;
+      startTime: Date;
+      endTime: Date;
       status: SlotStatus;
     }[] = [];
 
@@ -148,12 +157,12 @@ async function main() {
     for (let day = 0; day < DAYS_AHEAD; day++) {
       const date = new Date(today);
       date.setUTCDate(today.getUTCDate() + day);
+      const ymd = date.toISOString().slice(0, 10);
       for (const [startTime, endTime] of TIME_SLOTS) {
         slots.push({
           venueId: venue.id,
-          date,
-          startTime,
-          endTime,
+          startTime: istInstant(ymd, startTime),
+          endTime: istInstant(ymd, endTime),
           status: SlotStatus.AVAILABLE,
         });
       }

@@ -8,43 +8,37 @@ import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
 
-// Slot HH:MM times are IST wall-clock; IST is a fixed UTC+5:30 with no DST.
+// Slot "HH:mm" inputs are IST wall-clock; IST is a fixed UTC+5:30 with no DST.
 const IST_OFFSET_MINUTES = 330;
 
-export function parseDateOnly(input: string): Date {
-  const [y, m, d] = input.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
+/** The absolute instant for a calendar day (YYYY-MM-DD) + "HH:mm", read as IST. */
+export function istInstant(dateYmd: string, hhmm: string): Date {
+  const [y, m, d] = dateYmd.split('-').map(Number);
+  const [hh, mm] = hhmm.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh, mm) - IST_OFFSET_MINUTES * 60_000);
 }
 
-function todayUtc(): Date {
-  const now = new Date();
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
+/** UTC instants bounding an IST calendar day, as a half-open [start, end). */
+function istDayBounds(dateYmd: string): { start: Date; end: Date } {
+  const start = istInstant(dateYmd, '00:00');
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60_000) };
 }
 
-/** Absolute instant a slot starts, reading its HH:MM as IST. */
-function slotStartInstant(date: Date, startTime: string): Date {
-  const [hh, mm] = startTime.split(':').map(Number);
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hh, mm) -
-      IST_OFFSET_MINUTES * 60_000,
-  );
+/** The IST calendar day (YYYY-MM-DD) an instant falls in. */
+function istDay(instant: Date): string {
+  return new Date(instant.getTime() + IST_OFFSET_MINUTES * 60_000)
+    .toISOString()
+    .slice(0, 10);
 }
 
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-}
-
-/** Two [start, end) ranges overlap when each begins before the other ends. */
+/** Two [start, end) instant ranges overlap when each begins before the other ends. */
 function overlaps(
-  a: { startTime: string; endTime: string },
-  b: { startTime: string; endTime: string },
+  a: { startTime: Date; endTime: Date },
+  b: { startTime: Date; endTime: Date },
 ): boolean {
   return (
-    toMinutes(a.startTime) < toMinutes(b.endTime) &&
-    toMinutes(b.startTime) < toMinutes(a.endTime)
+    a.startTime.getTime() < b.endTime.getTime() &&
+    b.startTime.getTime() < a.endTime.getTime()
   );
 }
 
@@ -58,8 +52,9 @@ export class SlotsService {
   async findByVenueAndDate(venueId: string, date: string) {
     await this.venues.findOne(venueId);
 
+    const { start, end } = istDayBounds(date);
     return this.prisma.slot.findMany({
-      where: { venueId, date: parseDateOnly(date) },
+      where: { venueId, startTime: { gte: start, lt: end } },
       orderBy: { startTime: 'asc' },
     });
   }
@@ -67,18 +62,18 @@ export class SlotsService {
   async availableDates(venueId: string): Promise<string[]> {
     await this.venues.findOne(venueId);
 
+    const todayStart = istDayBounds(istDay(new Date())).start;
     const rows = await this.prisma.slot.findMany({
       where: {
         venueId,
         status: SlotStatus.AVAILABLE,
-        date: { gte: todayUtc() },
+        startTime: { gte: todayStart },
       },
-      select: { date: true },
-      distinct: ['date'],
-      orderBy: { date: 'asc' },
+      select: { startTime: true },
+      orderBy: { startTime: 'asc' },
     });
 
-    return rows.map((r) => r.date.toISOString().slice(0, 10));
+    return [...new Set(rows.map((r) => istDay(r.startTime)))];
   }
 
   async createForDate(
@@ -87,61 +82,64 @@ export class SlotsService {
     times: { startTime: string; endTime: string }[],
   ) {
     await this.venues.findOne(venueId);
-    const parsed = parseDateOnly(date);
     const now = new Date();
 
-    // Validate each slot: end after start, and not already in the past (IST).
-    for (const t of times) {
-      if (toMinutes(t.endTime) <= toMinutes(t.startTime)) {
+    // Resolve each "HH:mm" pair to absolute instants and validate it.
+    const built = times.map((t) => ({
+      label: `${t.startTime}–${t.endTime}`,
+      startLabel: t.startTime,
+      startTime: istInstant(date, t.startTime),
+      endTime: istInstant(date, t.endTime),
+    }));
+
+    for (const b of built) {
+      if (b.endTime.getTime() <= b.startTime.getTime()) {
         throw new BadRequestException(
-          `End time must be after start time (${t.startTime}–${t.endTime})`,
+          `End time must be after start time (${b.label})`,
         );
       }
-      if (slotStartInstant(parsed, t.startTime) <= now) {
+      if (b.startTime.getTime() <= now.getTime()) {
         throw new BadRequestException(
-          `Cannot create a slot in the past (${date} ${t.startTime})`,
+          `Cannot create a slot in the past (${date} ${b.startLabel})`,
         );
       }
     }
 
     // Reject overlaps within the submitted batch.
-    const sorted = [...times].sort(
-      (a, b) => toMinutes(a.startTime) - toMinutes(b.startTime),
+    const sorted = [...built].sort(
+      (a, b) => a.startTime.getTime() - b.startTime.getTime(),
     );
     for (let i = 1; i < sorted.length; i++) {
       if (overlaps(sorted[i - 1], sorted[i])) {
         throw new BadRequestException(
-          `Slots overlap: ${sorted[i - 1].startTime}–${sorted[i - 1].endTime} and ${sorted[i].startTime}–${sorted[i].endTime}`,
+          `Slots overlap: ${sorted[i - 1].label} and ${sorted[i].label}`,
         );
       }
     }
 
-    // Reject overlaps with slots that already exist on this date.
+    // Reject overlaps with slots that already exist on this IST day.
+    const { start, end } = istDayBounds(date);
     const existing = await this.prisma.slot.findMany({
-      where: { venueId, date: parsed },
+      where: { venueId, startTime: { gte: start, lt: end } },
       select: { startTime: true, endTime: true },
     });
-    for (const t of times) {
-      const clash = existing.find((e) => overlaps(t, e));
-      if (clash) {
-        throw new BadRequestException(
-          `Slot ${t.startTime}–${t.endTime} overlaps an existing slot (${clash.startTime}–${clash.endTime})`,
-        );
+    for (const b of built) {
+      if (existing.some((e) => overlaps(b, e))) {
+        throw new BadRequestException(`Slot ${b.label} overlaps an existing slot`);
       }
     }
 
     await this.prisma.slot.createMany({
-      data: times.map((t) => ({
+      data: built.map((b) => ({
         venueId,
-        date: parsed,
-        startTime: t.startTime,
-        endTime: t.endTime,
+        startTime: b.startTime,
+        endTime: b.endTime,
       })),
       skipDuplicates: true,
     });
 
     return this.prisma.slot.findMany({
-      where: { venueId, date: parsed },
+      where: { venueId, startTime: { gte: start, lt: end } },
       orderBy: { startTime: 'asc' },
     });
   }

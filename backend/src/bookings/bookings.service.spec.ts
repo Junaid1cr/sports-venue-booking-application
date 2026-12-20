@@ -86,8 +86,7 @@ describe('BookingsService', () => {
     tx.slot.findUnique.mockResolvedValue({
       id: 's1',
       status: SlotStatus.AVAILABLE,
-      date: new Date(Date.UTC(2000, 0, 1)),
-      startTime: '10:00',
+      startTime: new Date(Date.UTC(2000, 0, 1)),
     });
 
     await expect(service.create('u1', 's1')).rejects.toBeInstanceOf(
@@ -106,7 +105,7 @@ describe('BookingsService', () => {
         userId: 'u1',
         slotId: 's1',
         status: BookingStatus.CONFIRMED,
-        slot: { id: 's1', date: future, startTime: '10:00' },
+        slot: { id: 's1', startTime: future },
         ...overrides,
       };
     }
@@ -151,7 +150,7 @@ describe('BookingsService', () => {
 
     it('rejects cancelling a past booking', async () => {
       tx.booking.findUnique.mockResolvedValueOnce(
-        booking({ slot: { id: 's1', date: past, startTime: '10:00' } }),
+        booking({ slot: { id: 's1', startTime: past } }),
       );
       await expect(service.cancel('u1', 'b1', false)).rejects.toBeInstanceOf(
         BadRequestException,

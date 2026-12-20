@@ -1,0 +1,18 @@
+-- AlterTable
+ALTER TABLE `Slot` MODIFY `startTime` VARCHAR(5) NOT NULL,
+    MODIFY `endTime` VARCHAR(5) NOT NULL;
+
+-- AlterTable
+ALTER TABLE `User` MODIFY `name` VARCHAR(120) NOT NULL,
+    MODIFY `passwordHash` VARCHAR(255) NOT NULL;
+
+-- AlterTable
+ALTER TABLE `Venue` MODIFY `name` VARCHAR(120) NOT NULL,
+    MODIFY `sport` VARCHAR(60) NOT NULL,
+    MODIFY `location` VARCHAR(120) NOT NULL,
+    MODIFY `imageUrl` VARCHAR(500) NULL,
+    MODIFY `city` VARCHAR(80) NOT NULL,
+    MODIFY `amenities` VARCHAR(500) NOT NULL DEFAULT '',
+    MODIFY `closeTime` VARCHAR(5) NOT NULL DEFAULT '22:00',
+    MODIFY `openTime` VARCHAR(5) NOT NULL DEFAULT '06:00';
+

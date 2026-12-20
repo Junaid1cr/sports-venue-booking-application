@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { bookingsApi } from '@/lib/api';
-import { formatDateLabel, slotStartDate } from '@/lib/format';
+import { formatDateLabelIso, formatTimeRange } from '@/lib/format';
 import type { Booking } from '@/lib/types';
 
 function isUpcoming(b: Booking): boolean {
   if (!b.slot) return false;
   return (
     b.status === 'CONFIRMED' &&
-    slotStartDate(b.slot.date, b.slot.startTime).getTime() >= Date.now()
+    new Date(b.slot.startTime).getTime() >= Date.now()
   );
 }
 
@@ -54,7 +54,8 @@ function BookingRow({ booking }: { booking: Booking }) {
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
-              {formatDateLabel(slot.date)} · {slot.startTime}–{slot.endTime}
+              {formatDateLabelIso(slot.startTime)} ·{' '}
+              {formatTimeRange(slot.startTime, slot.endTime)}
             </span>
             {venue && (
               <span className="flex items-center gap-1">
@@ -83,7 +84,7 @@ function BookingRow({ booking }: { booking: Booking }) {
         title="Cancel this booking?"
         description={
           slot
-            ? `${venue?.name ?? 'Venue'} · ${formatDateLabel(slot.date)} ${slot.startTime}–${slot.endTime}. This frees the slot for others.`
+            ? `${venue?.name ?? 'Venue'} · ${formatDateLabelIso(slot.startTime)} ${formatTimeRange(slot.startTime, slot.endTime)}. This frees the slot for others.`
             : 'This frees the slot for others.'
         }
         confirmLabel="Cancel booking"

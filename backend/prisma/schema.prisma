@@ -26,9 +26,9 @@ enum BookingStatus {
 
 model User {
   id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  passwordHash String
+  name         String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(191)
+  passwordHash String    @db.VarChar(255)
   role         Role      @default(USER)
   bookings     Booking[]
   createdAt    DateTime  @default(now())
@@ -37,16 +37,16 @@ model User {
 
 model Venue {
   id           String   @id @default(cuid())
-  name         String
-  sport        String
-  city         String
-  location     String
-  pricePerSlot Int // price in minor units or whole currency; kept integer for simplicity
+  name         String   @db.VarChar(120)
+  sport        String   @db.VarChar(60)
+  city         String   @db.VarChar(80)
+  location     String   @db.VarChar(120)
+  pricePerSlot Int // price in minor units or whole currency; kept integer for simplicityy
   description  String?  @db.Text
-  imageUrl     String?
-  openTime     String   @default("06:00")
-  closeTime    String   @default("22:00")
-  amenities    String   @default("")
+  imageUrl     String?  @db.VarChar(500)
+  openTime     DateTime @db.Time // time-of-day only (no date)
+  closeTime    DateTime @db.Time // time-of-day only (no date)
+  amenities    String   @default("") @db.VarChar(500)
   rating       Float?
   ratingCount  Int      @default(0)
   slots        Slot[]
@@ -62,17 +62,16 @@ model Slot {
   id        String     @id @default(cuid())
   venue     Venue      @relation(fields: [venueId], references: [id], onDelete: Cascade)
   venueId   String
-  date      DateTime   @db.Date
-  startTime String // "HH:mm"
-  endTime   String // "HH:mm"
+  startTime DateTime // absolute instant the slot starts
+  endTime   DateTime // absolute instant the slot ends
   status    SlotStatus @default(AVAILABLE)
   bookings  Booking[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
-  // A venue cannot have two slots at the same date + start time.
-  @@unique([venueId, date, startTime])
-  @@index([venueId, date])
+  // A venue cannot have two slots starting at the same instant.
+  @@unique([venueId, startTime])
+  @@index([venueId, startTime])
 }
 
 model Booking {

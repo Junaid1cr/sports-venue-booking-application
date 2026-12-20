@@ -6,13 +6,13 @@ import { Card } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Pagination } from '@/components/ui/pagination';
 import { adminApi, bookingsApi, type AdminBooking } from '@/lib/api';
-import { formatDateLabel, slotStartDate } from '@/lib/format';
+import { formatDateLabelIso, formatTimeRange } from '@/lib/format';
 
 function isUpcoming(b: AdminBooking): boolean {
   if (!b.slot) return false;
   return (
     b.status === 'CONFIRMED' &&
-    slotStartDate(b.slot.date, b.slot.startTime).getTime() >= Date.now()
+    new Date(b.slot.startTime).getTime() >= Date.now()
   );
 }
 
@@ -72,7 +72,7 @@ export default function AdminBookingsPage() {
                     <td className="px-4 py-3">{b.slot?.venue?.name ?? '—'}</td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {b.slot
-                        ? `${formatDateLabel(b.slot.date)} · ${b.slot.startTime}–${b.slot.endTime}`
+                        ? `${formatDateLabelIso(b.slot.startTime)} · ${formatTimeRange(b.slot.startTime, b.slot.endTime)}`
                         : '—'}
                     </td>
                     <td className="px-4 py-3">
@@ -119,7 +119,7 @@ export default function AdminBookingsPage() {
         title="Cancel this booking?"
         description={
           cancelTarget?.slot
-            ? `${cancelTarget.user?.name ?? 'User'} · ${cancelTarget.slot.venue?.name ?? ''} · ${formatDateLabel(cancelTarget.slot.date)} ${cancelTarget.slot.startTime}. The slot will be freed.`
+            ? `${cancelTarget.user?.name ?? 'User'} · ${cancelTarget.slot.venue?.name ?? ''} · ${formatDateLabelIso(cancelTarget.slot.startTime)} ${formatTimeRange(cancelTarget.slot.startTime, cancelTarget.slot.endTime)}. The slot will be freed.`
             : 'The slot will be freed.'
         }
         confirmLabel="Cancel booking"

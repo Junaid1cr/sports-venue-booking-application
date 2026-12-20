@@ -42,9 +42,8 @@ export type SlotStatus = 'AVAILABLE' | 'BOOKED' | 'BLOCKED';
 export interface Slot {
   id: string;
   venueId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
+  startTime: string; // ISO instant
+  endTime: string; // ISO instant
   status: SlotStatus;
 }
 

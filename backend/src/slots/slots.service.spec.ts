@@ -6,12 +6,14 @@ import {
 import { SlotStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { VenuesService } from '../venues/venues.service';
-import { parseDateOnly, SlotsService } from './slots.service';
+import { istInstant, SlotsService } from './slots.service';
 
-describe('parseDateOnly', () => {
-  it('parses YYYY-MM-DD as UTC midnight', () => {
-    const d = parseDateOnly('2026-12-19');
-    expect(d.toISOString()).toBe('2026-12-19T00:00:00.000Z');
+describe('istInstant', () => {
+  it('reads a date + "HH:mm" as IST and returns the UTC instant', () => {
+    // 08:00 IST == 02:30 UTC.
+    expect(istInstant('2026-12-19', '08:00').toISOString()).toBe(
+      '2026-12-19T02:30:00.000Z',
+    );
   });
 });
 
@@ -43,12 +45,14 @@ describe('SlotsService', () => {
     );
   });
 
-  it('checks the venue exists and queries slots for the given date', async () => {
+  it('checks the venue exists and queries slots within the IST day', async () => {
     await service.findByVenueAndDate('v1', '2026-12-20');
 
+    const start = istInstant('2026-12-20', '00:00');
+    const end = new Date(start.getTime() + 24 * 60 * 60_000);
     expect(venues.findOne).toHaveBeenCalledWith('v1');
     expect(prisma.slot.findMany).toHaveBeenCalledWith({
-      where: { venueId: 'v1', date: parseDateOnly('2026-12-20') },
+      where: { venueId: 'v1', startTime: { gte: start, lt: end } },
       orderBy: { startTime: 'asc' },
     });
   });
@@ -60,10 +64,12 @@ describe('SlotsService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('returns distinct available dates as YYYY-MM-DD strings', async () => {
+  it('returns distinct available IST days as YYYY-MM-DD strings', async () => {
+    // 02:30 UTC == 08:00 IST, so both instants fall on their UTC calendar day.
     prisma.slot.findMany.mockResolvedValue([
-      { date: new Date('2026-12-19T00:00:00.000Z') },
-      { date: new Date('2026-12-20T00:00:00.000Z') },
+      { startTime: new Date('2026-12-19T02:30:00.000Z') },
+      { startTime: new Date('2026-12-19T03:30:00.000Z') },
+      { startTime: new Date('2026-12-20T02:30:00.000Z') },
     ]);
 
     const dates = await service.availableDates('v1');
@@ -75,7 +81,6 @@ describe('SlotsService', () => {
           venueId: 'v1',
           status: SlotStatus.AVAILABLE,
         }),
-        distinct: ['date'],
       }),
     );
   });
@@ -109,7 +114,10 @@ describe('SlotsService', () => {
 
   it('refuses a slot that overlaps an existing one', async () => {
     prisma.slot.findMany.mockResolvedValue([
-      { startTime: '09:00', endTime: '10:00' },
+      {
+        startTime: istInstant('2999-12-25', '09:00'),
+        endTime: istInstant('2999-12-25', '10:00'),
+      },
     ]);
     await expect(
       service.createForDate('v1', '2999-12-25', [

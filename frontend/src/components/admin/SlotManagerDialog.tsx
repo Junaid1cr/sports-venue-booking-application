@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiError, adminApi, slotsApi } from '@/lib/api';
-import { isSlotPast } from '@/lib/format';
+import { formatTimeRange, isAdminSlotPast } from '@/lib/format';
 import type { Venue } from '@/lib/types';
 
 interface Props {
@@ -67,7 +67,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
 
   const validTimes =
     /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end) && end > start;
-  const startInPast = validTimes && isSlotPast(date, start);
+  const startInPast = validTimes && isAdminSlotPast(date, start);
   const canAdd = validTimes && !startInPast;
 
   return (
@@ -150,7 +150,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                   className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
                 >
                   <span className="flex items-center gap-2">
-                    {slot.startTime}–{slot.endTime}
+                    {formatTimeRange(slot.startTime, slot.endTime)}
                     <Badge
                       variant={
                         slot.status === 'AVAILABLE' ? 'success' : 'secondary'
@@ -163,7 +163,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                     variant="ghost"
                     size="icon"
                     disabled={slot.status === 'BOOKED' || remove.isPending}
-                    aria-label={`Delete ${slot.startTime} slot`}
+                    aria-label={`Delete ${formatTimeRange(slot.startTime, slot.endTime)} slot`}
                     title={
                       slot.status === 'BOOKED'
                         ? 'Cannot delete a booked slot'
@@ -172,7 +172,7 @@ export function SlotManagerDialog({ open, onOpenChange, venue }: Props) {
                     onClick={() =>
                       setDeleteTarget({
                         id: slot.id,
-                        label: `${slot.startTime}–${slot.endTime}`,
+                        label: formatTimeRange(slot.startTime, slot.endTime),
                       })
                     }
                   >
