@@ -105,7 +105,13 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        // Don't let ✕ / overlay / Esc dismiss the dialog mid-save.
+        if (!mutation.isPending) onOpenChange(o);
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{venue ? 'Edit venue' : 'Add venue'}</DialogTitle>
@@ -226,6 +232,7 @@ export function VenueFormDialog({ open, onOpenChange, venue }: Props) {
             <Button
               type="button"
               variant="ghost"
+              disabled={mutation.isPending}
               onClick={() => onOpenChange(false)}
             >
               Cancel
